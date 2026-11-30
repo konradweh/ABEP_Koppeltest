@@ -1,0 +1,19 @@
+# Abgeleitete Modellkennwerte und Validierungsgroessen
+# RFN Masterarbeit, Konrad Wehkamp. Stand 07.11.2026
+# Zusammengefasst aus Netzstudie, Impedanzauswertung und der analytischen Herleitung.
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+# Die geschlossene Form fuer das Optimum lautet omega_opt = nu_m*sqrt((2-alpha)/alpha),
+# mit alpha = 0.5 fuer den Skineffekt also omega_opt = sqrt(3)*nu_m.
+# Sie haengt weder von n_e noch von der Spulengeometrie ab, daher f_opt proportional zum Druck.
+#
+Groesse	Wert	Bemerkung
+Induktivitaet_Spule_uH	1.47	ueber den ganzen Frequenzbereich, faellt von 1.489 auf 1.338
+Gesamtwiderstand_Spulenkreis_mOhm	167.3	aus der Modellimpedanz
+Proximity_Faktor	2.28	Unsicherheit 0.05, Richardson-Extrapolation ueber zwei Netzstufen
+Optimum_P_ohm_Ist_MHz	15.1	numerisch aus den acht Punkten
+Optimum_P_ohm_geschlossene_Form_MHz	15.8	f_opt = nu_m*sqrt((2-alpha)/alpha)/(2*pi), alpha = 0.5
+Optimum_P_ohm_Alu_MHz	17.2	numerisch
+Abweichung_Formel_zu_Numerik_Prozent	4	
+Spulen_Eigenresonanz_MHz	29_bis_40	Vorhersage, Messung mit Netzwerkanalysator offen
+Alte_RFG_Frequenzen_MHz	1.3_1.6_2.0	die bisherigen Messungen
+Validierungspunkt_Blende_C	150	gemessen bei 23.2 W Spulenleistung

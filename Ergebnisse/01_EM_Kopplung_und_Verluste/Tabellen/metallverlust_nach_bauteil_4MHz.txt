@@ -1,0 +1,13 @@
+# Aufteilung des Metallverlusts auf die Bauteile, 4 MHz, Ist-Zustand
+# RFN Masterarbeit, Konrad Wehkamp. Stand 07.11.2026
+# Getrennte Impedanz-Randbedingungen je Metall, ausgewertet bei I_ref = 5 A Amplitude.
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+# Die Summe entspricht P_met_ref = 2.5327 W der Ist-Reihe bei 4 MHz.
+# Bei 40.68 MHz traegt der Edelstahlring allein rund 45 Prozent.
+#
+Bauteil	P_W_bei_Iref_5A	Anteil_Prozent
+Kupfer_Spule	1.5780	62.3
+Edelstahlring	0.7540	29.8
+Klemmring_und_Abdeckblech	0.1900	7.5
+Blende_und_Rest	0.0120	0.5
+Summe	2.5340	100.0

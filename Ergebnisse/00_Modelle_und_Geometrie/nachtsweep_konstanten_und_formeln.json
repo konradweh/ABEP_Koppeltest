@@ -1,0 +1,84 @@
+{
+ "modell": {
+  "weg": "B (Al-Unterring)",
+  "f_wand": 0.22,
+  "k_tr": 160,
+  "k_st": 160,
+  "h_anb_W_m2K": 2000,
+  "sigma_vak_S_m": 0.5,
+  "I_ref_A": 5.0,
+  "T_umg_K_angenommen": 293.15,
+  "plasma_Basis_0p02mbar": {
+   "n_e_m3": 3.5e+17,
+   "T_e_eV": 4.5,
+   "T_g_K": 430,
+   "gas": "laut Projektdoc rfn-plasmaleitfaehigkeit-herleitung (N2-Stossquerschnitt)"
+  },
+  "stromgrenze_Nachtsweep_A": 14.0
+ },
+ "sigma_p": {
+  "formel": "sigma_p = (SD/p) * nu^2/(nu^2+f^2); nu = NU*p",
+  "SD_S_m_mbar": 3.4604,
+  "NU_MHz_je_mbar": 453.74,
+  "p_mbar": "Druck in mbar",
+  "f_MHz": "Frequenz in MHz",
+  "fit_basis": "acht 0,04-mbar-Werte, max Abweichung 0,06 S/m (Rundung)",
+  "warnung": "bei 0,01 und 0,1 mbar nur skaliert, nicht gemessen; n_e konstant ueber p"
+ },
+ "eta_ersatzmodell": {
+  "formel": "rho = K*nu*f^(2-alpha)/(f^2+nu^2); eta = rho/(1+rho)",
+  "K": 9.04,
+  "alpha": 0.463,
+  "nu_MHz": "NU*p",
+  "genauigkeit": "0,4 Prozentpunkte bei 0,04 mbar, an gemessenen eta geprueft"
+ },
+ "P_met_ref_0p04": {
+  "f_MHz": [
+   6.0,
+   8.0,
+   10.0,
+   13.56,
+   20.0,
+   27.12,
+   33.0,
+   40.68
+  ],
+  "P_met_ref_W_bei_5A": [
+   2.4077,
+   2.7724,
+   3.0887,
+   3.5689,
+   4.2809,
+   4.9464,
+   5.4344,
+   6.0099
+  ],
+  "potenzfit": "P = 1.0295 * f^0.4760 (f in MHz), max Abw 0,33 %",
+  "hinweis": "P_met_ref hängt auch vom Druck ab (Nachtsweep: P_ges lag -11,5 bis +5 % neben Plan)"
+ },
+ "stromtreiber": {
+  "formel_I": "I = I_ref*sqrt((1-eta_k)*P_in/P_met_ref)",
+  "standard_eta_k": 0.88,
+  "standard_P_met_ref_W": 1.9732,
+  "P_in_als_Stromvorgabe": "P_in = 0.65773*I^2 (A)",
+  "echte_Leistung": "P_ges = P_pl + P_Cu + P_Rand; eta = P_pl/P_ges (unabhaengig von I); P_ohm = P_Cu + P_Rand = (1-eta)*P_ges",
+  "skalierung": "alle EM-Leistungen proportional I^2"
+ },
+ "thermik_korrektur": {
+  "befund": "Thermik nutzt Q_plasma = eta_k*P_in aus den Parametern, nicht P_pl aus der EM",
+  "Q_nachtsweep": "0.88*0.65773*I^2",
+  "Q_vorlauf": "P_pl",
+  "regression": "T = quadr. Polynom in (Q,P_Cu,P_Rand) plus f, f*Q, f*P_Cu, f^2 ueber alle 136 Punkte; Korrektur = F(Q=P_pl) - F(Q=Q_thermisch) auf den Rohwert aufgeschlagen",
+  "cv_rms_K": {
+   "Glas": 1.23,
+   "Spule": 3.39,
+   "Dichtring": 0.11,
+   "Blende": 0.19,
+   "Ring_oben": 0.22,
+   "Klemmring": 0.18,
+   "Abdeckblech": 0.18,
+   "Traeger": 0.03,
+   "Edelstahlring": 0.02
+  }
+ }
+}

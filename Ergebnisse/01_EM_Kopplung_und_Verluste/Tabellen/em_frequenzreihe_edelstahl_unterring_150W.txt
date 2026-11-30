@@ -1,0 +1,21 @@
+# EM-Frequenzreihe, Ist-Zustand mit Edelstahl-Unterring
+# RFN Masterarbeit, Konrad Wehkamp. Stand 07.11.2026
+# Acht direkte COMSOL-Laeufe bei den physikalisch zusammengehoerigen (f, sigma_p)-Paaren, keine Interpolation.
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+# P_ohm = (1-eta_k)*P_in mit P_in = 150 W.
+# P_wand = eta_k*f_wand*P_in mit f_wand = 0.22.
+# I_spule = I_ref*sqrt(P_ohm/P_met_ref) mit I_ref = 5 A Amplitude.
+# P_Cu und P_Raender stammen aus dem Sweep-Lauf vom 05.11. Ihre Summe weicht
+# bei einigen Frequenzen von P_ohm ab, weil dieser Lauf noch mit einem
+# P_met_ref aus einer anderen Geometrie gerechnet wurde. eta_k, P_ohm, U und L
+# sind davon nicht betroffen.
+#
+f_MHz	sigma_p_Spm	P_Cu_W	P_Raender_W	P_Plasma_W	eta_k	P_met_ref_W	P_ohm_W	P_wand_W	I_spule_Aamp	I_spule_Aeff	U_spule_Veff	L_spule_uH
+2	164	7.8885	4.4910	30.475	0.7111	1.7370	43.335	23.466	24.974	17.659	330	1.4887
+3	155	9.7222	5.7154	63.786	0.8051	2.1661	29.235	26.568	18.369	12.989	362	1.4806
+4	144	11.2430	6.8068	103.650	0.8517	2.5327	22.245	28.106	14.818	10.478	388	1.4719
+6	120	13.6820	8.8037	188.950	0.8937	3.1551	15.945	29.492	11.240	7.948	436	1.4549
+10	78	17.3900	12.5080	331.680	0.9173	4.1952	12.405	30.271	8.598	6.080	545	1.4268
+13.56	54	19.9500	15.6020	418.490	0.9217	4.9885	11.745	30.416	7.672	5.425	650	1.4073
+27.12	18	27.0030	25.7850	551.300	0.9126	7.4070	13.110	30.116	6.652	4.704	1091	1.3612
+40.68	8	32.2920	34.0690	547.000	0.8918	9.3115	16.230	29.429	6.601	4.668	1596	1.3381

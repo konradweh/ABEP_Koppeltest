@@ -1,0 +1,17 @@
+# EM-Frequenzreihe, Variante mit Aluminium-Unterring (neues Design)
+# RFN Masterarbeit, Konrad Wehkamp. Stand 07.11.2026
+# Zweite Sweep-Reihe mit Aluminium statt Edelstahl am Unterring.
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+# Die beiden letzten Spalten sind der Vergleich gegen den Ist-Zustand.
+# P_met_ref bei 4 MHz ist am 06.11. im Modell nachgemessen und mit 1.968 W
+# bestaetigt worden, also 0.3 Prozent Abweichung zum Tabellenwert.
+#
+f_MHz	sigma_p_Spm	eta_k	P_met_ref_W	P_ohm_W	P_wand_W	I_spule_Aamp	I_spule_Aeff	d_eta_Prozentpunkte	d_P_ohm_Prozent
+2	164	0.7545	1.3822	36.825	24.898	25.808	18.249	+4.34	-15.0
+3	155	0.8393	1.7042	24.105	27.697	18.805	13.297	+3.42	-17.5
+4	144	0.8800	1.9732	18.000	29.040	15.102	10.678	+2.83	-19.1
+6	120	0.9163	2.4125	12.555	30.238	11.406	8.065	+2.26	-21.3
+10	78	0.9373	3.1014	9.405	30.931	8.707	6.157	+2.00	-24.2
+13.56	54	0.9421	3.5943	8.685	31.089	7.772	5.496	+2.04	-26.1
+27.12	18	0.9391	5.0048	9.135	30.990	6.755	4.777	+2.65	-30.3
+40.68	8	0.9264	6.0798	11.040	30.571	6.738	4.764	+3.46	-32.0

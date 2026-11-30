@@ -1,0 +1,16 @@
+# Energiebilanz des Thermikmodells, 4 MHz, neues Design, P_in = 150 W
+# RFN Masterarbeit, Konrad Wehkamp. Stand 07.11.2026
+# Volumen- und Flaechenintegrale auf der Loesung von Studie 3 vom 06.11.
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+# Schliessprobe des Metallverlusts: 14.431 + 3.571 = 18.002 W
+# gegen P_ohm = (1-0.88)*150 = 18.000 W, also 0.01 Prozent.
+#
+Posten	Richtung	P_W
+Spule_Volumenverlust	hinein	14.431
+Metallraender_Oberflaechenverlust	hinein	3.571
+Blende_Volumenverlust	hinein	0.037
+Glasinnenwand_P_wand	hinein	29.040
+Summe_hinein		47.079
+Konvektion_Unterring_h_anb	hinaus	36.536
+Strahlung_Rest	hinaus	10.543
+Summe_hinaus		47.079
