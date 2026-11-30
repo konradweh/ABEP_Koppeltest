@@ -1,0 +1,35 @@
+# Betrieb bei geregelter Plasmaleistung statt fester Spulenleistung
+# RFN Masterarbeit, Konrad Wehkamp. Stand 10.11.2026
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+#
+# Abgeleitet aus demselben Sweep, ohne neue Rechnung. Begruendung:
+# bei fester Frequenz skaliert das ganze Modell mit I^2, und P_plasma = eta_k*P_in.
+# Eine feste Plasmaleistung entspricht deshalb genau einem anderen Punkt auf
+# derselben Leistungsleiter, naemlich P_in = P_plasma / eta_k.
+#
+# R_plasma = 2*P_plasma/I^2 und R_metall = 2*P_metall/I^2 sind stromunabhaengig
+# und wurden aus den 150-W-Zeilen bestimmt.
+# I_spule = sqrt(2*P_plasma/R_plasma), Amplitude.
+# T_Spule durch lineare Interpolation entlang der gerechneten Leistungsleiter.
+#
+P_plasma_W	f_MHz	P_in_noetig_W	I_spule_Aamp	P_Cu_W	P_metall_W	T_max_Spule_C
+40	3	47.66	10.5996	6.150	7.659	214.48
+40	4	45.45	8.3131	4.373	5.455	182.94
+40	13.56	42.46	4.1339	1.917	2.457	129.49
+40	27.12	42.59	3.6006	1.969	2.596	135.19
+40	40.68	43.18	3.6141	2.371	3.178	150.31
+60	3	71.49	12.9818	9.224	11.489	264.81
+60	4	68.18	10.1814	6.560	8.182	228.16
+60	13.56	63.69	5.0629	2.876	3.686	164.70
+60	27.12	63.89	4.4098	2.953	3.894	172.34
+60	40.68	64.77	4.4264	3.557	4.766	190.16
+90	3	107.23	15.8994	13.837	17.234	325.56
+90	4	102.27	12.4696	9.839	12.273	282.24
+90	13.56	95.53	6.2008	4.314	5.529	207.51
+90	27.12	95.84	5.4009	4.429	5.841	217.68
+90	40.68	97.15	5.4212	5.336	7.150	240.27
+120	3	142.98	18.3591	18.449	22.978	372.56
+120	4	136.36	14.3986	13.119	16.364	326.23
+120	13.56	127.38	7.1600	5.752	7.372	243.80
+120	27.12	127.78	6.2364	5.906	7.788	254.86
+120	40.68	129.53	6.2598	7.114	9.533	280.06

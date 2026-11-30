@@ -1,0 +1,105 @@
+# Ohmscher Restverlust ueber Druck und Frequenz, 75 W und 150 W Zielleistung
+# RFN Masterarbeit, Konrad Wehkamp. Stand 19.11.2026, abgeleitet 28.11.2026
+#
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+#
+# HERKUNFT
+# Abgeleitet aus nachtsweep_druckvariation_interpoliert_75_150W.csv
+# (siehe ../../03_Thermik_Sweep_und_Betriebskarten/Tabellen/). Keine eigene
+# Rechnung: P_ohm = (1 - eta) * P_ziel, eta aus dem COMSOL-Nachtsweep vom
+# 18./19.11.2026. Diese Tabelle fasst nur zusammen, was in der CSV steht,
+# weil die Druckabhaengigkeit sonst nur schwer abzulesen ist.
+#
+# Die 150-W-Spalten sind gegen Abschnitt 7 von
+# ../../00_Modelle_und_Geometrie/nachtsweep_simulationsdaten_uebersicht_original.md
+# geprueft: alle 60 Werte stimmen im Rahmen der Rundung (< 0,06 W).
+#
+# MODELL
+# COMSOL, Geometrie v11, neues Design mit Aluminium-Unterring ("Weg B").
+# Luft. Plasmabasis bei 0,02 mbar: n_e = 3.5e17 1/m^3, T_e = 4.5 eV,
+# T_g = 430 K. n_e, T_e und T_g sind ueber Leistung und Druck FEST
+# angesetzt - laut Quelldokument die groesste Modellschwaeche.
+#
+# Plasmaleitfaehigkeit (Drude-Fit an acht 0,04-mbar-Werte):
+#   nu      = 453.74 * p                           [MHz, p in mbar]
+#   sigma_p = (3.4604 / p) * nu^2 / (nu^2 + f^2)   [S/m, f in MHz]
+# Bei 0,01 und 0,1 mbar ist sigma_p nur skaliert, NICHT gerechnet.
+#
+# eta ist stromunabhaengig. P_ohm = (1 - eta) * P_ges.
+#
+# SPALTEN
+# p_mbar          Druck
+# f_MHz           Frequenz
+# eta             Kopplungsgrad, Anteil im Plasma
+# P_ohm_75W_W     ohmscher Restverlust bei 75 W Zielleistung
+# P_ohm_150W_W    ohmscher Restverlust bei 150 W Zielleistung
+# status_75W      interpoliert / extrapoliert_X.Xprozent / nicht_erreichbar
+# status_150W     dito
+#
+# WARNUNG
+# Zeilen mit nicht_erreichbar sind an der Stromgrenze von 14 A abgeregelt.
+# Deren P_ohm steht trotzdem da, weil es aus eta folgt, aber der
+# Betriebspunkt ist mit diesem Aufbau nicht fahrbar. Vor jeder Auswertung
+# die status-Spalten pruefen.
+#
+p_mbar	f_MHz	eta	P_ohm_75W_W	P_ohm_150W_W	status_75W	status_150W
+0.01	4	0.90688	6.98	13.97	extrapoliert_0.9prozent	interpoliert
+0.01	6	0.92	6.00	12.00	extrapoliert_0.1prozent	interpoliert
+0.01	8	0.9223	5.83	11.65	extrapoliert_0.1prozent	interpoliert
+0.01	10	0.921	5.92	11.85	interpoliert	extrapoliert_0.0prozent
+0.01	12	0.9183	6.13	12.26	interpoliert	extrapoliert_0.3prozent
+0.01	13.56	0.91574	6.32	12.64	interpoliert	extrapoliert_0.6prozent
+0.01	16	0.91146	6.64	13.28	interpoliert	extrapoliert_1.1prozent
+0.01	20	0.90422	7.18	14.37	interpoliert	extrapoliert_2.1prozent
+0.01	24	0.89714	7.71	15.43	interpoliert	extrapoliert_3.0prozent
+0.01	27.12	0.89186	8.11	16.22	interpoliert	extrapoliert_3.6prozent
+0.01	33	0.88258	8.81	17.61	interpoliert	extrapoliert_4.5prozent
+0.01	40.68	0.8716	9.63	19.26	interpoliert	extrapoliert_5.4prozent
+0.02	4	0.88125	8.91	17.81	extrapoliert_3.3prozent	nicht_erreichbar
+0.02	6	0.91697	6.23	12.46	extrapoliert_0.6prozent	interpoliert
+0.02	8	0.93123	5.16	10.32	interpoliert	extrapoliert_1.4prozent
+0.02	10	0.93778	4.67	9.33	interpoliert	extrapoliert_2.5prozent
+0.02	12	0.9409	4.43	8.87	interpoliert	extrapoliert_3.2prozent
+0.02	13.56	0.94205	4.35	8.69	interpoliert	extrapoliert_3.6prozent
+0.02	16	0.94257	4.31	8.61	interpoliert	extrapoliert_4.0prozent
+0.02	20	0.94161	4.38	8.76	interpoliert	extrapoliert_4.5prozent
+0.02	24	0.93957	4.53	9.06	interpoliert	extrapoliert_5.0prozent
+0.02	27.12	0.93765	4.68	9.35	interpoliert	extrapoliert_5.3prozent
+0.02	33	0.93372	4.97	9.94	interpoliert	extrapoliert_5.9prozent
+0.02	40.68	0.92853	5.36	10.72	interpoliert	extrapoliert_6.6prozent
+0.04	4	0.81183	14.11	28.23	extrapoliert_5.0prozent	nicht_erreichbar
+0.04	6	0.88025	8.98	17.96	interpoliert	interpoliert
+0.04	8	0.9116	6.63	13.26	interpoliert	extrapoliert_0.0prozent
+0.04	10	0.92856	5.36	10.72	interpoliert	interpoliert
+0.04	12	0.93861	4.60	9.21	interpoliert	extrapoliert_2.7prozent
+0.04	13.56	0.94382	4.21	8.43	interpoliert	interpoliert
+0.04	16	0.94931	3.80	7.60	interpoliert	extrapoliert_5.4prozent
+0.04	20	0.95427	3.43	6.86	interpoliert	interpoliert
+0.04	24	0.95658	3.26	6.51	interpoliert	extrapoliert_7.9prozent
+0.04	27.12	0.95736	3.20	6.40	interpoliert	interpoliert
+0.04	33	0.95785	3.16	6.32	interpoliert	extrapoliert_0.0prozent
+0.04	40.68	0.95718	3.21	6.42	interpoliert	extrapoliert_0.0prozent
+0.07	4	0.71919	21.06	42.12	nicht_erreichbar	nicht_erreichbar
+0.07	6	0.81995	13.50	27.01	extrapoliert_4.4prozent	nicht_erreichbar
+0.07	8	0.87078	9.69	19.38	extrapoliert_3.1prozent	interpoliert
+0.07	10	0.89993	7.50	15.01	extrapoliert_1.4prozent	interpoliert
+0.07	12	0.91825	6.13	12.26	interpoliert	extrapoliert_0.3prozent
+0.07	13.56	0.92821	5.38	10.77	interpoliert	extrapoliert_1.6prozent
+0.07	16	0.93919	4.56	9.12	interpoliert	extrapoliert_3.4prozent
+0.07	20	0.95018	3.74	7.47	interpoliert	extrapoliert_6.0prozent
+0.07	24	0.95658	3.26	6.51	interpoliert	extrapoliert_7.9prozent
+0.07	27.12	0.95982	3.01	6.03	interpoliert	nicht_erreichbar
+0.07	33	0.9636	2.73	5.46	interpoliert	nicht_erreichbar
+0.07	40.68	0.96606	2.54	5.09	interpoliert	nicht_erreichbar
+0.1	4	0.6442	26.68	53.37	nicht_erreichbar	nicht_erreichbar
+0.1	6	0.76508	17.62	35.24	extrapoliert_4.4prozent	nicht_erreichbar
+0.1	8	0.83032	12.73	25.45	extrapoliert_3.6prozent	nicht_erreichbar
+0.1	10	0.86933	9.80	19.60	extrapoliert_2.3prozent	interpoliert
+0.1	12	0.89458	7.91	15.81	extrapoliert_0.9prozent	interpoliert
+0.1	13.56	0.90862	6.85	13.71	interpoliert	extrapoliert_0.2prozent
+0.1	16	0.92437	5.67	11.34	interpoliert	extrapoliert_1.9prozent
+0.1	20	0.9406	4.46	8.91	interpoliert	extrapoliert_4.4prozent
+0.1	24	0.95043	3.72	7.44	interpoliert	extrapoliert_6.5prozent
+0.1	27.12	0.95561	3.33	6.66	interpoliert	extrapoliert_7.8prozent
+0.1	33	0.96201	2.85	5.70	interpoliert	nicht_erreichbar
+0.1	40.68	0.96677	2.49	4.98	interpoliert	nicht_erreichbar

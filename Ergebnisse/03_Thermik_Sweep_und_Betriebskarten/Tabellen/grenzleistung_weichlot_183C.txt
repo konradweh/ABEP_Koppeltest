@@ -1,0 +1,15 @@
+# Zulaessige Spulenleistung am Schmelzpunkt des Weichlots
+# RFN Masterarbeit, Konrad Wehkamp. Stand 10.11.2026
+# Spalten durch Tabulator getrennt. Kommentarzeilen beginnen mit #
+#
+# Kriterium: Maximaltemperatur der Spule erreicht 183 C, den Schmelzpunkt
+# von Sn60Pb40 an den Spulenenden. Lineare Interpolation zwischen den
+# gerechneten Stuetzstellen der Leistungsleiter (40, 60, 90, 120, 150 W).
+# Konfiguration des neuen Designs.
+#
+f_MHz	P_in_zulaessig_W	I_spule_zulaessig_Aamp	Herkunft
+3.0	<40	<9.71	unterhalb des Messbereichs
+4.0	45.5	8.279	interpoliert
+13.56	76.9	5.539	interpoliert
+27.12	71.1	4.629	interpoliert
+40.68	60.4	4.273	interpoliert
