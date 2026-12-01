@@ -1,0 +1,1247 @@
+"""
+Massenspektrometer-Scan GUI
+============================
+Abhängigkeiten:
+    pip install nidaqmx pyvisa numpy matplotlib
+
+Hardware:
+  - BNC-2090A via NI-DAQ  → Magnet-Control-Voltage (AO) + Gaussmeter (AI)
+  - Picoamperemeter        → GPIB-USB (pyvisa)
+"""
+
+import tkinter as tk
+from tkinter import ttk, messagebox
+import threading
+import time
+import numpy as np
+import matplotlib
+matplotlib.use("TkAgg")
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+import queue
+import datetime
+from pathlib import Path
+
+# ── Simulationsmodus wenn keine Hardware vorhanden ─────────────────────────
+SIMULATE = False   # Auf True setzen zum Testen ohne Hardware
+
+try:
+    import nidaqmx
+    from nidaqmx.constants import TerminalConfiguration
+except ImportError:
+    SIMULATE = True
+    print("nidaqmx nicht gefunden – Simulationsmodus aktiv")
+
+try:
+    import pyvisa
+except ImportError:
+    SIMULATE = True
+    print("pyvisa nicht gefunden – Simulationsmodus aktiv")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Hardware-Abstraktionsschicht
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class HardwareInterface:
+    """Kapselt den gesamten Hardware-Zugriff."""
+
+    def __init__(self, daq_device, ao_channel, ai_channel, gpib_address):
+        self.daq_device  = daq_device
+        self.ao_channel  = ao_channel
+        self.ai_channel  = ai_channel
+        self.gpib_address = gpib_address
+        self.pico = None
+
+    def connect(self, existing_inst=None):
+        """Verbindet Hardware. Falls existing_inst übergeben wird,
+        wird diese bereits offene pyvisa-Verbindung wiederverwendet
+        statt eine neue zu öffnen (verhindert VI_ERROR_RSRC_NFOUND)."""
+        if SIMULATE:
+            return
+        if existing_inst is not None:
+            self.pico = existing_inst
+        else:
+            rm = pyvisa.ResourceManager()
+            self.pico = rm.open_resource(self.gpib_address)
+            self.pico.timeout = 5000
+            self.pico.write("*RST")
+            time.sleep(0.5)
+
+    def disconnect(self):
+        # Verbindung wird vom GUI-Thread verwaltet und nicht hier geschlossen
+        pass
+
+    def set_control_voltage(self, voltage: float):
+        if SIMULATE:
+            return
+        with nidaqmx.Task() as task:
+            task.ao_channels.add_ao_voltage_chan(
+                f"{self.daq_device}/{self.ao_channel}",
+                min_val=-10.0, max_val=10.0
+            )
+            task.write(float(voltage))
+
+    def read_gaussmeter(self, n: int = 5, retries: int = 5, retry_delay: float = 0.3):
+        """Liest n Gaussmeter-Werte und gibt (Mittelwert, Standardabweichung) zurueck.
+        n=5 ist fest vorgegeben um 50-Hz-Ueberlagerung auszumitteln.
+        Bei Ressourcenkonflikt (z.B. vacuum_monitor laeuft gleichzeitig)
+        wird jede Einzelmessung bis zu `retries`-mal wiederholt."""
+        samples = []
+        for _ in range(n):
+            if SIMULATE:
+                samples.append(np.random.normal(50.0, 0.5))
+            else:
+                last_exc = None
+                for attempt in range(retries):
+                    try:
+                        with nidaqmx.Task() as task:
+                            task.ai_channels.add_ai_voltage_chan(
+                                f"{self.daq_device}/{self.ai_channel}",
+                                terminal_config=TerminalConfiguration.RSE,
+                                min_val=-10.0, max_val=10.0
+                            )
+                            samples.append(task.read())
+                        break  # Erfolg – naechste Messung
+                    except Exception as exc:
+                        last_exc = exc
+                        if attempt < retries - 1:
+                            time.sleep(retry_delay)
+                else:
+                    raise last_exc  # Alle Versuche fehlgeschlagen
+        arr = np.array(samples)
+        return float(arr.mean()), float(arr.std(ddof=1) if n > 1 else 0.0)
+
+    def read_picoampere(self) -> float:
+        if SIMULATE:
+            return None   # wird einzeln aufgerufen
+        response = self.pico.query("READ?").strip()
+        # Keithley sendet manchmal mehrere Felder kommasepariert, z.B.:
+        # "+2.187456E-09A,+8.628449E+04,+5.120000E+02"
+        # Das erste Feld ist immer der Messwert
+        first = response.split(",")[0].strip()
+        # Einheitensuffix entfernen (A, V, OHM, ...)
+        import re
+        first = re.sub(r"[A-Za-z]+$", "", first)
+        return float(first)
+
+    def read_picoampere_n(self, n: int, voltage: float = 0.0):
+        """Gibt n Strommessungen als numpy-Array zurück.
+        Im Simulationsmodus wird voltage genutzt um ein realistisches
+        Massenspektrum zu erzeugen.
+        """
+        values = []
+        for _ in range(n):
+            if SIMULATE:
+                values.append(sim_spectrum(voltage))
+            else:
+                values.append(self.read_picoampere())
+        return np.array(values)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Farb- und Style-Konstanten
+# ═══════════════════════════════════════════════════════════════════════════════
+
+BG        = "#f0f4f8"
+BG2       = "#ffffff"
+BG3       = "#e8edf2"
+ACCENT    = "#1d6fcf"
+ACCENT2   = "#16a34a"
+WARN      = "#dc2626"
+TEXT      = "#1a202c"
+TEXT_DIM  = "#64748b"
+BORDER    = "#cbd5e1"
+
+FONT_MONO = ("Courier New", 10)
+FONT_UI   = ("Segoe UI", 10)
+
+# ── Peakpositionen je Energie ────────────────────────────────────────────
+# Format: { Energie_eV: [ (Spezies-Label, U_min_V, U_max_V, Farbe), ... ] }
+PEAK_DB = {
+    1400: [
+        ("O₂⁺",  0.990, 1.021, "#f97316"),   # orange
+        ("NO⁺",  0.980, 0.990, "#a855f7"),   # lila
+        ("N₂⁺",  0.940, 0.965, "#60a5fa"),   # blau
+        ("O⁺",   0.710, 0.740, "#34d399"),   # grün
+        ("N⁺",   0.670, 0.700, "#f87171"),   # rot
+        ("O²⁺",  0.510, 0.540, "#fbbf24"),   # gelb
+        ("N²⁺",  0.480, 0.505, "#e879f9"),   # pink
+        ("Ar⁺",  1.125, 1.145, "#38bdf8"),   # hellblau
+        ("Ar²⁺", 0.800, 0.830, "#fb923c"),   # orange-rot
+    ],
+}
+PEAK_ENERGIES = sorted(PEAK_DB.keys())
+
+
+def sim_spectrum(voltage: float, energy_eV: int = 1400) -> float:
+    """Simuliert ein realistisches Massenspektrum basierend auf PEAK_DB.
+    Gibt einen Stromwert (A) für die gegebene Kontrollspannung zurück.
+    Jeder Peak wird als Gaußkurve modelliert, Breite ~ halbe Bandbreite.
+    """
+    peaks = PEAK_DB.get(energy_eV, [])
+    # Typische relative Intensitäten je Spezies (willkürlich aber realistisch)
+    intensities = {
+        "N₂⁺":  1.00,   # dominant bei hohem N2-Anteil
+        "O₂⁺":  0.80,
+        "NO⁺":  0.45,
+        "N⁺":   0.30,
+        "O⁺":   0.25,
+        "N²⁺":  0.12,
+        "O²⁺":  0.10,
+        "Ar⁺":   0.60,
+        "Ar²⁺":  0.20,
+    }
+    baseline = 2e-10   # Untergrund
+    signal = baseline
+    for label, u_min, u_max, _ in peaks:
+        u_mid  = (u_min + u_max) / 2
+        width  = (u_max - u_min) / 2.0   # Halbbreite → Gaußbreite
+        sigma  = max(width, 0.003)        # Mindestbreite
+        amp    = intensities.get(label, 0.3) * 8e-9   # Peak-Amplitude in A
+        signal += amp * np.exp(-0.5 * ((voltage - u_mid) / sigma) ** 2)
+    # Rauschen
+    noise = np.random.normal(0, baseline * 0.3)
+    return max(0.0, signal + noise)
+
+FONT_BIG  = ("Segoe UI", 12, "bold")
+FONT_HEAD = ("Segoe UI", 9, "bold")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Haupt-GUI
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class MassScanApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Massenspektrum-Scan  ·  BNC-2090A")
+        self.configure(bg=BG)
+        self.resizable(True, True)
+        self.minsize(1000, 700)
+
+        self._scan_thread = None
+        self._last_save_path = None
+        self._stop_event  = threading.Event()
+        self._queue       = queue.Queue()
+        self._hw: HardwareInterface | None = None
+
+        # Mess-Datenspeicher
+        self._voltages  = []
+        self._currents  = []
+        self._stdevs    = []
+        self._bfields   = []
+        self._bstds     = []
+
+        self._build_styles()
+        self._build_layout()
+        self._update_end_voltage()
+        self.after(100, self._poll_queue)
+
+    # ── Styles ────────────────────────────────────────────────────────────────
+    def _build_styles(self):
+        style = ttk.Style(self)
+        style.theme_use("clam")
+        style.configure(".",
+            background=BG, foreground=TEXT,
+            fieldbackground=BG3, bordercolor=BORDER,
+            troughcolor=BG2, selectbackground=ACCENT,
+            selectforeground=BG, font=FONT_UI)
+        style.configure("TFrame",  background=BG)
+        style.configure("Card.TFrame", background=BG2, relief="flat")
+        style.configure("TLabel",  background=BG,  foreground=TEXT)
+        style.configure("Dim.TLabel", background=BG2, foreground=TEXT_DIM, font=FONT_HEAD)
+        style.configure("TEntry",  fieldbackground=BG3, foreground=TEXT,
+                         insertcolor=TEXT, bordercolor=BORDER, relief="flat", padding=4)
+        style.configure("TCombobox", fieldbackground=BG3, foreground=TEXT,
+                         selectbackground=BG3, selectforeground=TEXT)
+        style.configure("Green.TButton",
+            background=ACCENT2, foreground=BG, font=("Segoe UI", 10, "bold"),
+            bordercolor=ACCENT2, focuscolor=ACCENT2, padding=(12, 6))
+        style.map("Green.TButton",
+            background=[("active", "#15803d"), ("disabled", BG3)],
+            foreground=[("disabled", TEXT_DIM)])
+        style.configure("Red.TButton",
+            background=WARN, foreground=BG, font=("Segoe UI", 10, "bold"),
+            bordercolor=WARN, padding=(12, 6))
+        style.map("Red.TButton",
+            background=[("active", "#b91c1c"), ("disabled", BG3)])
+        style.configure("TSpinbox", fieldbackground=BG3, foreground=TEXT,
+                         insertcolor=TEXT, bordercolor=BORDER)
+
+    # ── Layout ────────────────────────────────────────────────────────────────
+    def _build_layout(self):
+        # Haupt-Container
+        main = ttk.Frame(self)
+        main.pack(fill="both", expand=True, padx=12, pady=12)
+        main.columnconfigure(1, weight=1)
+        main.rowconfigure(0, weight=1)
+
+        # Linke Sidebar
+        sidebar = ttk.Frame(main, style="Card.TFrame", width=380)
+        sidebar.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        sidebar.pack_propagate(False)
+        self._build_sidebar(sidebar)
+
+        # Rechter Bereich: Plot + Log
+        right = ttk.Frame(main)
+        right.grid(row=0, column=1, sticky="nsew")
+        right.rowconfigure(0, weight=3)
+        right.rowconfigure(1, weight=1)
+        right.columnconfigure(0, weight=1)
+        self._log_scale   = False   # Y-Achse: False=linear, True=log
+        self._show_peaks  = False   # Peak-Markierungen ein/aus
+        self._peak_energy = PEAK_ENERGIES[0] if PEAK_ENERGIES else None
+        self._build_plot(right)
+        self._build_log(right)
+
+    def _section(self, parent, title):
+        """Erstellt eine beschriftete Sektion in der Sidebar."""
+        lbl = tk.Label(parent, text=f"  {title}  ", bg=BG3, fg=TEXT_DIM,
+                        font=FONT_HEAD, anchor="w")
+        lbl.pack(fill="x", padx=8, pady=(14, 4))
+
+    def _row(self, parent, label, widget_factory):
+        """Label + Widget in einer Zeile."""
+        f = tk.Frame(parent, bg=BG2)
+        f.pack(fill="x", padx=10, pady=3)
+        tk.Label(f, text=label, bg=BG2, fg=TEXT_DIM,
+                 font=FONT_UI, width=20, anchor="w").pack(side="left")
+        w = widget_factory(f)
+        w.pack(side="right", fill="x", expand=True)
+        return w
+
+    def _build_sidebar(self, parent):
+        # ── Titel ──
+        tk.Label(parent, text="⚛  MASS SCAN", bg=BG2, fg=ACCENT,
+                 font=("Segoe UI", 14, "bold"), anchor="w"
+                 ).pack(fill="x", padx=14, pady=(14, 0))
+        sub_row = tk.Frame(parent, bg=BG2)
+        sub_row.pack(fill="x", padx=14, pady=(0, 6))
+        tk.Label(sub_row, text="BNC-2090A  ·  Magnetanalysator", bg=BG2,
+                 fg=TEXT_DIM, font=("Segoe UI", 8)).pack(side="left")
+        if SIMULATE:
+            tk.Label(sub_row, text="⚠  SIMULATION", bg="#fff7ed", fg="#c2410c",
+                     font=("Segoe UI", 8, "bold"), padx=6, pady=2,
+                     relief="flat").pack(side="right")
+
+        ttk.Separator(parent, orient="horizontal").pack(fill="x", padx=8)
+
+        # ── Hardware-Interfaces ──
+        self._section(parent, "SCHNITTSTELLEN")
+        self.var_daq     = tk.StringVar(value="")
+        self.var_ao_ch   = tk.StringVar(value="ao0")
+        self.var_ai_ch   = tk.StringVar(value="ai0")
+        self.var_gpib    = tk.StringVar(value="")
+
+        # Connection state: None=unknown, True=ok, False=error
+        self._conn_daq  = None
+        self._conn_gpib = None
+
+        # --- DAQ row: dropdown + refresh + connect ---
+        def make_daq_row(p):
+            self._btn_conn_daq = tk.Button(
+                p, text="Connect", bg=BG3, fg=TEXT_DIM,
+                font=("Segoe UI", 8, "bold"), bd=0, padx=6, pady=1,
+                activebackground=BORDER, activeforeground=TEXT,
+                cursor="hand2", command=self._connect_daq, width=10)
+            self._btn_conn_daq.pack(side="right")
+            self._lbl_status_daq = tk.Label(p, text="\u25CF", bg=BG2,
+                fg=TEXT_DIM, font=("Segoe UI", 10))
+            self._lbl_status_daq.pack(side="right", padx=(0, 2))
+            scan_btn = tk.Button(p, text="\u27F3", bg=BG3, fg=ACCENT,
+                font=("Segoe UI", 10, "bold"), bd=0, padx=4,
+                activebackground=BORDER, activeforeground=ACCENT,
+                cursor="hand2", command=self._scan_daq)
+            scan_btn.pack(side="right", padx=(0, 2))
+            self._daq_cb = ttk.Combobox(p, textvariable=self.var_daq,
+                values=[], width=12)
+            self._daq_cb.pack(side="right", padx=(0, 2))
+            return self._daq_cb
+        self._row(parent, "DAQ-Gerät", make_daq_row)
+
+        self._row(parent, "Magnet AO-Kanal",
+            lambda p: ttk.Combobox(p, textvariable=self.var_ao_ch,
+                values=["ao0","ao1"], width=14, state="readonly"))
+        self._row(parent, "Gaussmeter AI-Kanal",
+            lambda p: ttk.Combobox(p, textvariable=self.var_ai_ch,
+                values=[f"ai{i}" for i in range(8)], width=14, state="readonly"))
+
+        # --- GPIB row: dropdown + refresh + connect ---
+        def make_gpib_row(p):
+            self._btn_conn_gpib = tk.Button(
+                p, text="Connect", bg=BG3, fg=TEXT_DIM,
+                font=("Segoe UI", 8, "bold"), bd=0, padx=6, pady=1,
+                activebackground=BORDER, activeforeground=TEXT,
+                cursor="hand2", command=self._connect_gpib, width=10)
+            self._btn_conn_gpib.pack(side="right")
+            self._lbl_status_gpib = tk.Label(p, text="\u25CF", bg=BG2,
+                fg=TEXT_DIM, font=("Segoe UI", 10))
+            self._lbl_status_gpib.pack(side="right", padx=(0, 2))
+            scan_btn = tk.Button(p, text="\u27F3", bg=BG3, fg=ACCENT,
+                font=("Segoe UI", 10, "bold"), bd=0, padx=4,
+                activebackground=BORDER, activeforeground=ACCENT,
+                cursor="hand2", command=self._scan_gpib)
+            scan_btn.pack(side="right", padx=(0, 2))
+            self._gpib_cb = ttk.Combobox(p, textvariable=self.var_gpib,
+                values=[], width=12)
+            self._gpib_cb.pack(side="right", padx=(0, 4))
+            return self._gpib_cb
+        self._row(parent, "Picoamperemeter GPIB", make_gpib_row)
+
+        self.after(200, self._scan_daq)
+        self.after(200, self._scan_gpib)
+
+        ttk.Separator(parent, orient="horizontal").pack(fill="x", padx=8, pady=4)
+
+        # ── Scan-Parameter ──
+        self._section(parent, "SCAN-PARAMETER")
+
+        self.var_v_start = tk.DoubleVar(value=0.0)
+        self.var_v_step  = tk.DoubleVar(value=0.1)
+        self.var_n_steps = tk.IntVar(value=50)
+        self.var_n_meas  = tk.IntVar(value=10)
+        self.var_settle  = tk.DoubleVar(value=0.2)
+
+        def make_sb_start(p):
+            sb = ttk.Spinbox(p, textvariable=self.var_v_start,
+                from_=-10, to=10, increment=0.1, width=14,
+                command=self._update_end_voltage)
+            sb.bind("<KeyRelease>", lambda e: self._update_end_voltage())
+            sb.bind("<FocusOut>",   lambda e: self._update_end_voltage())
+            self._sb_v_start = sb
+            return sb
+
+        def make_sb_step(p):
+            sb = ttk.Spinbox(p, textvariable=self.var_v_step,
+                from_=0.001, to=5, increment=0.01, width=14,
+                command=self._update_end_voltage)
+            sb.bind("<KeyRelease>", lambda e: self._update_end_voltage())
+            sb.bind("<FocusOut>",   lambda e: self._update_end_voltage())
+            self._sb_v_step = sb
+            return sb
+
+        def make_sb_steps(p):
+            sb = ttk.Spinbox(p, textvariable=self.var_n_steps,
+                from_=1, to=1000, increment=1, width=14,
+                command=self._update_end_voltage)
+            sb.bind("<KeyRelease>", lambda e: self._update_end_voltage())
+            sb.bind("<FocusOut>",   lambda e: self._update_end_voltage())
+            self._sb_n_steps = sb
+            return sb
+
+        self._row(parent, "Startspannung (V)",   make_sb_start)
+        self._row(parent, "Spannungsinkrement (V)", make_sb_step)
+        self._row(parent, "Anzahl Schritte",     make_sb_steps)
+
+        # Endspannung-Anzeige
+        f_end = tk.Frame(parent, bg=BG2)
+        f_end.pack(fill="x", padx=10, pady=3)
+        tk.Label(f_end, text="Endspannung (V)", bg=BG2, fg=TEXT_DIM,
+                 font=FONT_UI, width=20, anchor="w").pack(side="left")
+        self.lbl_v_end = tk.Label(f_end, text="5.0", bg=BG3, fg=ACCENT2,
+                                   font=("Courier New", 11, "bold"),
+                                   width=14, anchor="e", padx=6)
+        self.lbl_v_end.pack(side="right")
+
+        def make_sb_nmeas(p):
+            sb = ttk.Spinbox(p, textvariable=self.var_n_meas,
+                from_=1, to=200, increment=1, width=14)
+            sb.bind("<KeyRelease>", lambda e: self._update_duration_estimate())
+            sb.bind("<FocusOut>",   lambda e: self._update_duration_estimate())
+            sb.bind("<<Increment>>", lambda e: self._update_duration_estimate())
+            sb.bind("<<Decrement>>", lambda e: self._update_duration_estimate())
+            self._sb_n_meas = sb
+            return sb
+        self._row(parent, "Messungen/Punkt", make_sb_nmeas)
+
+        def make_speed(p):
+            cb = ttk.Combobox(p, values=["Fast  (0.01 NPLC)",
+                                          "Medium (1 NPLC)",
+                                          "Slow   (10 NPLC)"],
+                              state="readonly", width=14)
+            cb.set("Slow   (10 NPLC)")
+            cb.bind("<<ComboboxSelected>>",
+                    lambda e: self._update_duration_estimate())
+            self._cb_speed = cb
+            return cb
+        self._row(parent, "Auslesegeschwindigkeit", make_speed)
+
+        def make_sb_settle(p):
+            sb = ttk.Spinbox(p, textvariable=self.var_settle,
+                from_=0.0, to=5.0, increment=0.05, width=14)
+            sb.bind("<KeyRelease>", lambda e: self._update_duration_estimate())
+            sb.bind("<FocusOut>",   lambda e: self._update_duration_estimate())
+            sb.bind("<<Increment>>", lambda e: self._update_duration_estimate())
+            sb.bind("<<Decrement>>", lambda e: self._update_duration_estimate())
+            self._sb_settle = sb
+            return sb
+        self._row(parent, "Einschwingzeit (s)", make_sb_settle)
+
+
+
+        ttk.Separator(parent, orient="horizontal").pack(fill="x", padx=8, pady=8)
+
+        # ── Fortschrittsbalken (Canvas) ──
+        self._progress_pct = 0.0
+        pb_frame = tk.Frame(parent, bg=BORDER, bd=0)
+        pb_frame.pack(fill="x", padx=10, pady=(4, 2))
+        self._pb_canvas = tk.Canvas(pb_frame, height=18, bd=0,
+                                     highlightthickness=0, bg="#d1d5db")
+        self._pb_canvas.pack(fill="x")
+        self._pb_bar  = self._pb_canvas.create_rectangle(
+            0, 0, 0, 18, fill=ACCENT, outline="")
+        self._pb_text = self._pb_canvas.create_text(
+            0, 9, text="0 %", fill="#ffffff",
+            font=("Segoe UI", 8, "bold"), anchor="w")
+        self._pb_canvas.bind("<Configure>", self._redraw_progress)
+        self.lbl_progress = tk.Label(parent, text="Bereit", bg=BG2,
+                                      fg=TEXT_DIM, font=("Segoe UI", 8))
+        self.lbl_progress.pack(anchor="w", padx=12, pady=(0, 2))
+        self.lbl_duration = tk.Label(parent, text="", bg=BG2,
+                                      fg=TEXT_DIM, font=("Segoe UI", 8))
+        self.lbl_duration.pack(anchor="w", padx=12, pady=(0, 1))
+        self.lbl_elapsed = tk.Label(parent, text="", bg=BG2,
+                                     fg=TEXT_DIM, font=("Segoe UI", 8))
+        self.lbl_elapsed.pack(anchor="w", padx=12, pady=(0, 4))
+
+        ttk.Separator(parent, orient="horizontal").pack(fill="x", padx=8, pady=8)
+
+        # ── Buttons ──
+        btn_frame = tk.Frame(parent, bg=BG2)
+        btn_frame.pack(fill="x", padx=10, pady=(0, 10))
+
+        self.btn_start = ttk.Button(btn_frame, text="▶  Scan starten",
+                                     style="Green.TButton",
+                                     command=self._start_scan)
+        self.btn_start.pack(fill="x", pady=3)
+
+        self.btn_stop = ttk.Button(btn_frame, text="■  Abbrechen",
+                                    style="Red.TButton",
+                                    command=self._stop_scan,
+                                    state="disabled")
+        self.btn_stop.pack(fill="x", pady=3)
+
+        ttk.Button(btn_frame, text="🗑  Zurücksetzen",
+                   command=self._reset).pack(fill="x", pady=3)
+        ttk.Button(btn_frame, text="⏻  Programm beenden",
+                   style="Red.TButton",
+                   command=self._quit).pack(fill="x", pady=(6, 3))
+
+        # Dateiname-Anzeige
+        tk.Label(btn_frame, text="💾  Speicherordner:", bg=BG2, fg=TEXT_DIM,
+                 font=FONT_HEAD, anchor="w").pack(fill="x", pady=(6, 1))
+        # Ordner-Zeile: Eingabefeld + Durchsuchen-Button
+        dir_row = tk.Frame(btn_frame, bg=BG2)
+        dir_row.pack(fill="x", pady=(0, 2))
+        _dir_entry = tk.Entry(dir_row, bg="#ffffff", fg="#1a202c",
+                              insertbackground="#1a202c", relief="solid",
+                              font=("Courier New", 8), bd=1)
+        _dir_entry.insert(0, str(Path.home() / "Documents"))
+        _dir_entry.pack(side="left", fill="x", expand=True, ipady=4, padx=(0, 3))
+        tk.Button(dir_row, text="📂", bg=BG3, fg=ACCENT,
+                  font=("Segoe UI", 10), bd=0, padx=4,
+                  activebackground=BORDER, activeforeground=ACCENT,
+                  cursor="hand2",
+                  command=self._browse_save_dir).pack(side="right")
+        class _EntryVar:
+            def __init__(self, e): self._e = e
+            def get(self): return self._e.get()
+            def set(self, v): self._e.delete(0, "end"); self._e.insert(0, v)
+        self.var_save_dir = _EntryVar(_dir_entry)
+        # Dateiname-Anzeige (nach Scan)
+        self.lbl_filename = tk.Label(btn_frame, text="–  noch kein Scan",
+                                      bg="#ffffff", fg=TEXT_DIM,
+                                      font=("Courier New", 8),
+                                      anchor="w", padx=6, pady=4,
+                                      wraplength=320, justify="left",
+                                      relief="solid", bd=1,
+                                      cursor="hand2")
+        self.lbl_filename.pack(fill="x", pady=(0, 3))
+        self.lbl_filename.bind("<Button-1>", self._open_save_dir)
+
+
+
+    def _set_progress(self, pct: float):
+        self._progress_pct = max(0.0, min(100.0, pct))
+        self._redraw_progress()
+
+    def _redraw_progress(self, event=None):
+        w = self._pb_canvas.winfo_width()
+        if w < 2:
+            return
+        filled = int(w * self._progress_pct / 100)
+        self._pb_canvas.coords(self._pb_bar, 0, 0, filled, 18)
+        # Text-Position: mittig im gefüllten Bereich oder links
+        tx = max(4, min(filled - 4, w // 2))
+        pct_str = f"{self._progress_pct:.0f} %"
+        self._pb_canvas.coords(self._pb_text, 6, 9)
+        self._pb_canvas.itemconfig(self._pb_text, text=pct_str,
+            fill="#ffffff" if filled > 30 else ACCENT)
+
+    def _build_plot(self, parent):
+        outer = tk.Frame(parent, bg=BG2, bd=0, highlightthickness=1,
+                         highlightbackground=BORDER)
+        outer.grid(row=0, column=0, sticky="nsew", pady=(0, 6))
+
+        # Style the notebook tabs to match the dark theme
+        nb_style = ttk.Style()
+        nb_style.configure("Dark.TNotebook",
+            background=BG3, bordercolor=BORDER, tabmargins=[2, 2, 0, 0])
+        nb_style.configure("Dark.TNotebook.Tab",
+            background=BG3, foreground=TEXT_DIM,
+            font=("Segoe UI", 9, "bold"), padding=[12, 5])
+        nb_style.map("Dark.TNotebook.Tab",
+            background=[("selected", BG2), ("active", BORDER)],
+            foreground=[("selected", ACCENT), ("active", TEXT)])
+
+        self._notebook = ttk.Notebook(outer, style="Dark.TNotebook")
+        self._notebook.pack(fill="both", expand=True)
+
+        # --- Tab 1: Massenspektrum ---
+        tab1 = tk.Frame(self._notebook, bg=BG2)
+        self._notebook.add(tab1, text="  Massenspektrum  ")
+
+        self.fig = Figure(figsize=(8, 4.5), dpi=100, facecolor=BG2, edgecolor=BORDER)
+        self.ax  = self.fig.add_subplot(111)
+        self._style_axes(self.ax, "Control Voltage (V)", "Strom (A)", "Massenspektrum – Live")
+        # Toggle-Button: Lin / Log
+        btn_bar = tk.Frame(tab1, bg=BG2)
+        btn_bar.pack(fill="x", side="bottom", pady=(2, 4))
+        tk.Label(btn_bar, text="Y-Achse:", bg=BG2, fg=TEXT_DIM,
+                 font=("Segoe UI", 8)).pack(side="left", padx=(8, 4))
+        self.btn_lin = tk.Button(
+            btn_bar, text="Linear", font=("Segoe UI", 8, "bold"),
+            bg=ACCENT, fg="#ffffff", relief="flat", padx=8, pady=2,
+            cursor="hand2", bd=0,
+            command=lambda: self._set_yscale(False))
+        self.btn_lin.pack(side="left", padx=2)
+        self.btn_log = tk.Button(
+            btn_bar, text="Log", font=("Segoe UI", 8, "bold"),
+            bg=BG3, fg=TEXT_DIM, relief="flat", padx=8, pady=2,
+            cursor="hand2", bd=0,
+            command=lambda: self._set_yscale(True))
+        self.btn_log.pack(side="left", padx=2)
+
+        # Trennlinie
+        tk.Frame(btn_bar, bg=BORDER, width=1).pack(
+            side="left", fill="y", padx=8, pady=2)
+
+        # Peak-Markierungen
+        tk.Label(btn_bar, text="Peakmarker:", bg=BG2, fg=TEXT_DIM,
+                 font=("Segoe UI", 8)).pack(side="left", padx=(0, 4))
+
+        tk.Label(btn_bar, text="Energie (eV):", bg=BG2, fg=TEXT_DIM,
+                 font=("Segoe UI", 8)).pack(side="left")
+        self._cb_peak_energy = ttk.Combobox(
+            btn_bar,
+            values=[str(e) for e in PEAK_ENERGIES],
+            state="readonly", width=6,
+            font=("Segoe UI", 8))
+        if PEAK_ENERGIES:
+            self._cb_peak_energy.set(str(PEAK_ENERGIES[0]))
+        self._cb_peak_energy.pack(side="left", padx=(2, 6))
+        self._cb_peak_energy.bind("<<ComboboxSelected>>",
+                                   lambda e: self._on_peak_energy_changed())
+
+        self.btn_peaks_off = tk.Button(
+            btn_bar, text="Aus", font=("Segoe UI", 8, "bold"),
+            bg=ACCENT, fg="#ffffff", relief="flat", padx=8, pady=2,
+            cursor="hand2", bd=0,
+            command=lambda: self._set_peaks(False))
+        self.btn_peaks_off.pack(side="left", padx=2)
+        self.btn_peaks_on = tk.Button(
+            btn_bar, text="Anzeigen", font=("Segoe UI", 8, "bold"),
+            bg=BG3, fg=TEXT_DIM, relief="flat", padx=8, pady=2,
+            cursor="hand2", bd=0,
+            command=lambda: self._set_peaks(True))
+        self.btn_peaks_on.pack(side="left", padx=2)
+
+        self.canvas = FigureCanvasTkAgg(self.fig, master=tab1)
+        self.canvas.get_tk_widget().pack(fill="both", expand=True)
+        self.canvas.draw()
+
+        # --- Tab 2: Magnetfeld ---
+        tab2 = tk.Frame(self._notebook, bg=BG2)
+        self._notebook.add(tab2, text="  Magnetfeld  ")
+
+        self.fig_b = Figure(figsize=(8, 4.5), dpi=100, facecolor=BG2, edgecolor=BORDER)
+        self.ax_b  = self.fig_b.add_subplot(111)
+        self._style_axes(self.ax_b, "Control Voltage (V)", "B-Feld (V)", "Magnetfeldverlauf – Live")
+        self.canvas_b = FigureCanvasTkAgg(self.fig_b, master=tab2)
+        self.canvas_b.get_tk_widget().pack(fill="both", expand=True)
+        self.canvas_b.draw()
+
+    def _style_axes(self, ax, xlabel, ylabel, title):
+        ax.set_facecolor(BG)
+        ax.tick_params(colors=TEXT_DIM, labelsize=8)
+        ax.spines[:].set_color(BORDER)
+        ax.xaxis.label.set_color(TEXT_DIM)
+        ax.yaxis.label.set_color(TEXT_DIM)
+        ax.set_xlabel(xlabel, fontsize=9)
+        ax.set_ylabel(ylabel, fontsize=9)
+        ax.set_title(title, color=TEXT, fontsize=10, pad=8)
+        ax.grid(True, color=BG3, linewidth=0.7, linestyle="--")
+
+    def _build_log(self, parent):
+        log_frame = tk.Frame(parent, bg=BG2, bd=0, highlightthickness=1,
+                              highlightbackground=BORDER)
+        log_frame.grid(row=1, column=0, sticky="nsew")
+
+        header = tk.Frame(log_frame, bg=BG3)
+        header.pack(fill="x")
+        tk.Label(header, text="  MESSPROTOKOLL", bg=BG3, fg=TEXT_DIM,
+                 font=FONT_HEAD, anchor="w").pack(side="left", pady=3)
+
+        # Tabelle Header
+        cols = ("Schritt", "U_control (V)", "B-Feld (V)", "B_std (V)", "I_mean (A)", "I_std (A)")
+        self.tree = ttk.Treeview(log_frame, columns=cols, show="headings",
+                                  height=6, selectmode="none")
+        col_widths = [55, 110, 100, 90, 130, 120]
+        for col, w in zip(cols, col_widths):
+            self.tree.heading(col, text=col)
+            self.tree.column(col, width=w, anchor="center")
+
+        # Treeview style
+        ts = ttk.Style()
+        ts.configure("Treeview", background=BG, foreground=TEXT,
+                     fieldbackground=BG, rowheight=20, font=FONT_MONO,
+                     bordercolor=BORDER)
+        ts.configure("Treeview.Heading", background=BG3, foreground=TEXT_DIM,
+                     font=FONT_HEAD)
+        ts.map("Treeview", background=[("selected", BG3)])
+
+        scrollbar = ttk.Scrollbar(log_frame, orient="vertical",
+                                   command=self.tree.yview)
+        self.tree.configure(yscrollcommand=scrollbar.set)
+        self.tree.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+    # ── Berechnung Endspannung ─────────────────────────────────────────────
+
+    # -- Geräte scannen & verbinden -------------------------------------------
+
+    def _scan_daq(self):
+        """Sucht verfügbare NI-DAQ-Geräte und befüllt das Dropdown."""
+        def worker():
+            if SIMULATE:
+                devices = ["Dev1 (simuliert)", "Dev2 (simuliert)"]
+            else:
+                try:
+                    system = nidaqmx.system.System.local()
+                    devices = [f"{d.name}  ({d.product_type})" for d in system.devices]
+                except Exception:
+                    devices = []
+            self._queue.put(("daq_list", devices))
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _scan_gpib(self):
+        """Sucht verfügbare GPIB-Ressourcen und befüllt das Dropdown."""
+        def worker():
+            if SIMULATE:
+                resources = ["GPIB::22::INSTR (simuliert)", "GPIB::24::INSTR (simuliert)"]
+            else:
+                try:
+                    rm = pyvisa.ResourceManager()
+                    resources = [r for r in rm.list_resources() if "GPIB" in r.upper()]
+                except Exception:
+                    resources = []
+            self._queue.put(("gpib_list", resources))
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _connect_daq(self):
+        """Testet die Verbindung zur DAQ-Karte."""
+        def worker():
+            dev = self.var_daq.get().split()[0]  # strip product type suffix
+            if SIMULATE:
+                time.sleep(0.4)
+                self._queue.put(("conn_status", "daq", True, f"Verbunden: {dev} (Sim)"))
+                return
+            try:
+                system = nidaqmx.system.System.local()
+                names = [d.name for d in system.devices]
+                if dev in names:
+                    self._queue.put(("conn_status", "daq", True, f"Verbunden: {dev}"))
+                else:
+                    self._queue.put(("conn_status", "daq", False,
+                                     f"Gerät '{dev}' nicht gefunden"))
+            except Exception as e:
+                self._queue.put(("conn_status", "daq", False, str(e)))
+        self._set_conn_status("daq", None, "Verbinde ...")
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _connect_gpib(self):
+        """Verbindet das Picoamperemeter und hält die Verbindung offen."""
+        def worker():
+            if SIMULATE:
+                time.sleep(0.4)
+                self._conn_gpib = None
+                self._queue.put(("conn_status", "gpib", True, "Verbunden (Sim)"))
+                return
+            try:
+                # Alte Verbindung schließen falls vorhanden
+                if self._conn_gpib is not None:
+                    try: self._conn_gpib.close()
+                    except Exception: pass
+                    self._conn_gpib = None
+                rm = pyvisa.ResourceManager()
+                resource = self.var_gpib.get()
+                inst = rm.open_resource(resource)
+                inst.timeout = 5000
+                inst.write("*RST")
+                time.sleep(0.5)
+                idn = inst.query("*IDN?").strip()
+                # Verbindung OFFEN lassen – wird beim Scan wiederverwendet
+                self._conn_gpib = inst
+                self._queue.put(("conn_status", "gpib", True, idn[:40]))
+            except Exception as e:
+                self._conn_gpib = None
+                self._queue.put(("conn_status", "gpib", False, str(e)[:60]))
+        self._set_conn_status("gpib", None, "Verbinde ...")
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _set_conn_status(self, device, ok, tooltip=""):
+        """Aktualisiert Farbe des Status-Indikators und Button-Text."""
+        if device == "daq":
+            lbl = self._lbl_status_daq
+            btn = self._btn_conn_daq
+        else:
+            lbl = self._lbl_status_gpib
+            btn = self._btn_conn_gpib
+        if ok is None:
+            lbl.config(fg="#d97706")   # gelb = ausstehend
+            btn.config(text="...", fg=TEXT_DIM)
+        elif ok:
+            lbl.config(fg=ACCENT2)     # gruen = verbunden
+            btn.config(text="OK", fg=ACCENT2)
+        else:
+            lbl.config(fg=WARN)        # rot = fehler
+            btn.config(text="Fehler", fg=WARN)
+        lbl.tooltip_text = tooltip
+
+    def _update_end_voltage(self, *_):
+        try:
+            # Read directly from widget text so live typing is picked up immediately
+            v_start = float(self._sb_v_start.get())
+            step    = float(self._sb_v_step.get())
+            n       = int(float(self._sb_n_steps.get()))
+            if n < 1:
+                raise ValueError
+            v_end = v_start + step * (n - 1)
+            self.lbl_v_end.config(text=f"{v_end:.3f}")
+            # Keep the Vars in sync so _start_scan reads correct values
+            self.var_v_start.set(v_start)
+            self.var_v_step.set(step)
+            self.var_n_steps.set(n)
+        except Exception:
+            self.lbl_v_end.config(text="—")
+        self._update_duration_estimate()
+
+    def _update_duration_estimate(self):
+        """Berechnet und zeigt die geschätzte Messdauer."""
+        try:
+            n       = int(float(self._sb_n_steps.get()))
+            n_meas  = int(float(self._sb_n_meas.get()))
+            settle  = float(self._sb_settle.get())
+            # Schätzung: pro Punkt = Einschwingzeit + NPLC-Zeit pro Messung
+            speed_str = self._cb_speed.get()
+            if "10" in speed_str:   nplc_t = 0.20   # Slow
+            elif "1 " in speed_str: nplc_t = 0.02   # Medium
+            else:                   nplc_t = 0.002  # Fast
+            secs_per_point = settle + n_meas * nplc_t
+            total_secs = n * secs_per_point
+            m, s = divmod(int(total_secs), 60)
+            h, m = divmod(m, 60)
+            if h > 0:
+                dur_str = f"~{h}h {m:02d}min {s:02d}s"
+            elif m > 0:
+                dur_str = f"~{m}min {s:02d}s"
+            else:
+                dur_str = f"~{s}s"
+            self.lbl_duration.config(
+                text=f"⌛ Gesch. Dauer: {dur_str}  ({n} Punkte)")
+        except Exception:
+            self.lbl_duration.config(text="")
+
+    # ── Scan-Logik ────────────────────────────────────────────────────────────
+    def _start_scan(self):
+        self._stop_event.clear()
+        self._scan_start_t = time.monotonic()
+        self._voltages.clear()
+        self._currents.clear()
+        self._stdevs.clear()
+        self._bfields.clear()
+        self._bstds.clear()
+        for row in self.tree.get_children():
+            self.tree.delete(row)
+        self.ax.cla()
+        self._style_axes(self.ax, "Control Voltage (V)", "Strom (A)", "Massenspektrum - Live")
+        self.canvas.draw()
+        self.ax_b.cla()
+        self._style_axes(self.ax_b, "Control Voltage (V)", "B-Feld (V)", "Magnetfeldverlauf - Live")
+        self.canvas_b.draw()
+
+        params = {
+            "daq":     self.var_daq.get().split()[0],
+            "ao_ch":   self.var_ao_ch.get(),
+            "ai_ch":   self.var_ai_ch.get(),
+            "gpib":    self.var_gpib.get(),
+            "v_start": float(self._sb_v_start.get()),
+            "v_step":  float(self._sb_v_step.get()),
+            "n_steps": int(float(self._sb_n_steps.get())),
+            "n_meas":  int(float(self._sb_n_meas.get())),
+            "speed":   self._cb_speed.get(),
+            "settle":  float(self._sb_settle.get()),
+        }
+
+        self.btn_start.config(state="disabled")
+        self.btn_stop.config(state="normal")
+        self._set_progress(0)
+
+        self._scan_thread = threading.Thread(
+            target=self._scan_worker, args=(params,), daemon=True)
+        self._scan_thread.start()
+
+    def _stop_scan(self):
+        self._stop_event.set()
+        self.lbl_progress.config(text="Wird abgebrochen …", fg=WARN)
+
+    def _scan_worker(self, p):
+        # NPLC aus Geschwindigkeitsauswahl ableiten
+        speed_str = p.get("speed", "")
+        if "10" in speed_str:   nplc = 10.0
+        elif "1 " in speed_str: nplc = 1.0
+        else:                   nplc = 0.01
+
+        hw = HardwareInterface(p["daq"], p["ao_ch"], p["ai_ch"], p["gpib"])
+        try:
+            hw.connect(existing_inst=self._conn_gpib)
+            # Auslesegeschwindigkeit setzen
+            if not SIMULATE and hw.pico:
+                hw.pico.write(f":SENS:CURR:NPLC {nplc}")
+            # Zero-Check deaktivieren – Messung kann beginnen
+            if not SIMULATE and hw.pico:
+                hw.pico.write(":SYST:ZCH OFF")
+
+            voltages = [p["v_start"] + i * p["v_step"] for i in range(p["n_steps"])]
+
+            for idx, v in enumerate(voltages):
+                if self._stop_event.is_set():
+                    break
+
+                hw.set_control_voltage(v)
+                time.sleep(p["settle"])
+
+                b_mean, b_std = hw.read_gaussmeter(n=5)
+                i_samples = hw.read_picoampere_n(p["n_meas"], voltage=v)
+                i_mean    = float(np.mean(i_samples))
+                i_std     = float(np.std(i_samples, ddof=1)) if len(i_samples) > 1 else 0.0
+
+                progress = (idx + 1) / p["n_steps"] * 100
+                self._queue.put(("point", idx + 1, p["n_steps"], v,
+                                  b_mean, b_std, i_mean, i_std, progress))
+
+            self._queue.put(("done",))
+
+        except Exception as exc:
+            self._queue.put(("error", str(exc)))
+        finally:
+            # Zero-Check nach Messung (egal ob fertig oder abgebrochen) wieder AN
+            try:
+                if not SIMULATE and hw.pico:
+                    hw.pico.write(":SYST:ZCH ON")
+            except Exception:
+                pass
+            # Spannung immer auf 0 zurücksetzen – auch bei Abbruch oder Fehler
+            try:
+                hw.set_control_voltage(0.0)
+            except Exception:
+                pass
+            hw.disconnect()
+
+    # ── Queue pollen (GUI-Thread) ─────────────────────────────────────────────
+    def _poll_queue(self):
+        try:
+            while True:
+                msg = self._queue.get_nowait()
+                if msg[0] == "point":
+                    _, step, total, v, b_mean, b_std, i_mean, i_std, pct = msg
+                    self._voltages.append(v)
+                    self._currents.append(i_mean)
+                    self._stdevs.append(i_std)
+                    self._bfields.append(b_mean)
+                    self._bstds.append(b_std)
+                    self._update_plot()
+                    self._add_table_row(step, v, b_mean, b_std, i_mean, i_std)
+                    self._set_progress(pct)
+                    elapsed = time.monotonic() - self._scan_start_t
+                    _m, _s = divmod(int(elapsed), 60)
+                    _h, _m = divmod(_m, 60)
+                    if _h > 0:
+                        el_str = f"{_h}h {_m:02d}min {_s:02d}s"
+                    elif _m > 0:
+                        el_str = f"{_m}min {_s:02d}s"
+                    else:
+                        el_str = f"{_s}s"
+                    self.lbl_elapsed.config(
+                        text=f"⏱ Laufzeit: {el_str}")
+                    self.lbl_progress.config(
+                        text=f"Schritt {step}/{total}  –  U = {v:.3f} V",
+                        fg=TEXT_DIM)
+
+                elif msg[0] == "done":
+                    self._scan_finished(success=True)
+
+                elif msg[0] == "daq_list":
+                    devices = msg[1]
+                    self._daq_cb["values"] = devices
+                    if devices and not self.var_daq.get():
+                        self.var_daq.set(devices[0])
+
+                elif msg[0] == "gpib_list":
+                    resources = msg[1]
+                    self._gpib_cb["values"] = resources
+                    if resources and not self.var_gpib.get():
+                        self.var_gpib.set(resources[0])
+
+                elif msg[0] == "conn_status":
+                    _, device, ok, msg_text = msg
+                    if ok == "disconnected":
+                        self._lbl_status_gpib.config(fg=TEXT_DIM)
+                        self._btn_conn_gpib.config(
+                            text="Connect", fg=TEXT_DIM,
+                            width=10, command=self._connect_gpib)
+                    else:
+                        self._set_conn_status(device, ok, msg_text)
+                    if not ok:
+                        messagebox.showwarning(
+                            "Verbindungsfehler",
+                            f"{'DAQ' if device == 'daq' else 'GPIB'}: {msg_text}")
+
+                elif msg[0] == "error":
+                    messagebox.showerror("Hardware-Fehler", msg[1])
+                    self._scan_finished(success=False)
+
+        except queue.Empty:
+            pass
+        self.after(100, self._poll_queue)
+
+    def _set_peaks(self, show: bool):
+        """Peak-Markierungen ein- oder ausschalten."""
+        self._show_peaks = show
+        if show:
+            self.btn_peaks_on.config(bg=ACCENT2, fg="#ffffff")
+            self.btn_peaks_off.config(bg=BG3, fg=TEXT_DIM)
+        else:
+            self.btn_peaks_off.config(bg=ACCENT, fg="#ffffff")
+            self.btn_peaks_on.config(bg=BG3, fg=TEXT_DIM)
+        self._update_plot()
+
+    def _on_peak_energy_changed(self):
+        """Energie-Auswahl geändert – Plot aktualisieren."""
+        try:
+            self._peak_energy = int(self._cb_peak_energy.get())
+        except Exception:
+            pass
+        if self._show_peaks:
+            self._update_plot()
+
+    def _draw_peak_markers(self):
+        """Zeichnet schraffierte Bänder + Labels für die gewählte Energie."""
+        peaks = PEAK_DB.get(self._peak_energy, [])
+        if not peaks:
+            return
+        ylims = self.ax.get_ylim()
+        yrange = ylims[1] - ylims[0]
+        label_y_base = ylims[1]   # Beschriftung oben
+        # Höhen für Beschriftung alternieren damit eng beieinander liegende
+        # Labels nicht überlappen
+        offsets = [0.97, 0.90, 0.83, 0.76, 0.69, 0.62, 0.55]
+        for idx, (label, u_min, u_max, color) in enumerate(peaks):
+            # Schraffiertes Band
+            self.ax.axvspan(u_min, u_max,
+                             alpha=0.18, color=color, linewidth=0,
+                             zorder=0)
+            # Senkrechte Mittellinie
+            u_mid = (u_min + u_max) / 2
+            self.ax.axvline(u_mid, color=color, linewidth=1.0,
+                             linestyle="--", alpha=0.7, zorder=1)
+            # Beschriftung
+            y_pos = ylims[0] + yrange * offsets[idx % len(offsets)]
+            self.ax.text(
+                u_mid, y_pos, label,
+                color=color, fontsize=7, fontweight="bold",
+                ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.2",
+                          fc=BG2, ec=color, alpha=0.85,
+                          linewidth=0.8),
+                zorder=5)
+
+    def _set_yscale(self, log: bool):
+        """Wechselt Y-Achse zwischen linear und log und aktualisiert Plot."""
+        self._log_scale = log
+        # Button-Farben aktualisieren
+        if log:
+            self.btn_log.config(bg=ACCENT, fg="#ffffff")
+            self.btn_lin.config(bg=BG3,    fg=TEXT_DIM)
+        else:
+            self.btn_lin.config(bg=ACCENT, fg="#ffffff")
+            self.btn_log.config(bg=BG3,    fg=TEXT_DIM)
+        self._update_plot()
+
+    def _update_plot(self):
+        v = np.array(self._voltages)
+        # --- Massenspektrum ---
+        self.ax.cla()
+        self._style_axes(self.ax, "Control Voltage (V)", "Strom (A)", "Massenspektrum - Live")
+        if self._log_scale:
+            self.ax.set_yscale("log")
+        else:
+            self.ax.set_yscale("linear")
+        if len(v):
+            i = np.array(self._currents)
+            s = np.array(self._stdevs)
+            if self._log_scale:
+                # Im Log-Modus: nur positive Werte plotten, kein fill_between
+                mask = i > 0
+                if mask.any():
+                    self.ax.plot(v[mask], i[mask], color=ACCENT, linewidth=1.4,
+                                  marker="o", markersize=3, markerfacecolor=ACCENT2)
+                    self.ax.errorbar(v[mask], i[mask], yerr=s[mask], fmt="none",
+                                      ecolor=ACCENT2, elinewidth=0.8, capsize=2)
+            else:
+                self.ax.fill_between(v, i - s, i + s,
+                                      alpha=0.25, color=ACCENT, linewidth=0)
+                self.ax.plot(v, i, color=ACCENT, linewidth=1.4,
+                              marker="o", markersize=3, markerfacecolor=ACCENT2)
+                self.ax.errorbar(v, i, yerr=s, fmt="none",
+                                  ecolor=ACCENT2, elinewidth=0.8, capsize=2)
+        # Peak-Markierungen (nach Daten-Plot damit sie nicht überdeckt werden)
+        if self._show_peaks:
+            self._draw_peak_markers()
+        self.canvas.draw_idle()
+        # --- Magnetfeld ---
+        self.ax_b.cla()
+        self._style_axes(self.ax_b, "Control Voltage (V)", "B-Feld (V)", "Magnetfeldverlauf - Live")
+        if len(v):
+            b  = np.array(self._bfields)
+            bs = np.array(self._bstds)
+            self.ax_b.fill_between(v, b - bs, b + bs,
+                                    alpha=0.2,  color="#f43f5e", linewidth=0)
+            self.ax_b.plot(v, b, color="#e11d48", linewidth=1.4,
+                           marker="o", markersize=3, markerfacecolor="#fb7185")
+            self.ax_b.errorbar(v, b, yerr=bs, fmt="none",
+                                ecolor="#fb7185", elinewidth=0.8, capsize=2)
+        self.canvas_b.draw_idle()
+
+    def _add_table_row(self, step, v, b_mean, b_std, i_mean, i_std):
+        tag = "even" if step % 2 == 0 else "odd"
+        self.tree.insert("", "end", values=(
+            step,
+            f"{v:.4f}",
+            f"{b_mean:.4f}",
+            f"{b_std:.4f}",
+            f"{i_mean:.4e}",
+            f"{i_std:.4e}",
+        ), tags=(tag,))
+        self.tree.tag_configure("odd",  background=BG)
+        self.tree.tag_configure("even", background=BG2)
+        # Autoscroll
+        children = self.tree.get_children()
+        if children:
+            self.tree.see(children[-1])
+
+    def _scan_finished(self, success: bool):
+        self.btn_start.config(state="normal")
+        self.btn_stop.config(state="disabled")
+        if success:
+            self._set_progress(100)
+            self.lbl_progress.config(
+                text=f"✓ Fertig  –  {len(self._voltages)} Punkte aufgenommen",
+                fg=ACCENT2)
+            elapsed = time.monotonic() - self._scan_start_t
+            _m, _s = divmod(int(elapsed), 60)
+            _h, _m = divmod(_m, 60)
+            if _h > 0:
+                dur_str = f"{_h}h {_m:02d}min {_s:02d}s"
+            elif _m > 0:
+                dur_str = f"{_m}min {_s:02d}s"
+            else:
+                dur_str = f"{_s}s"
+            self.lbl_elapsed.config(
+                text=f"⏱ Dauer: {dur_str}", fg=ACCENT2)
+            self._auto_save()
+
+    # ── Automatisches Speichern ───────────────────────────────────────────────
+    def _auto_save(self):
+        """Speichert alle Messdaten automatisch mit Zeitstempel im Dateinamen."""
+        if not self._voltages:
+            return
+        ts       = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        name     = f"mass-scan_{ts}.csv"
+        save_dir = Path(self.var_save_dir.get())
+        path     = save_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        header = "U_control_V,B_mean_V,B_std_V,I_mean_A,I_std_A"
+        data   = np.column_stack([
+            self._voltages, self._bfields, self._bstds, self._currents, self._stdevs
+        ])
+        np.savetxt(str(path), data, delimiter=",", header=header, comments="")
+        self._last_save_path = path
+        self.lbl_filename.config(text=name, fg=ACCENT2)
+        self.lbl_filename.tooltip_text = str(path)
+
+    def _browse_save_dir(self):
+        """Öffnet einen Ordnerauswahl-Dialog."""
+        from tkinter.filedialog import askdirectory
+        folder = askdirectory(title="Speicherordner wählen",
+                             initialdir=self.var_save_dir.get())
+        if folder:
+            self.var_save_dir.set(folder)
+
+    def _open_save_dir(self, event=None):
+        """Öffnet den Speicherordner im Dateiexplorer (Klick auf Dateiname-Label)."""
+        import subprocess, sys
+        folder = str(getattr(self, "_last_save_path",
+                             Path(self.var_save_dir.get())).parent)
+        if sys.platform == "win32":
+            subprocess.Popen(["explorer", folder])
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", folder])
+        else:
+            subprocess.Popen(["xdg-open", folder])
+
+    # ── Zurücksetzen ──────────────────────────────────────────────────────────
+    def _reset(self):
+        if messagebox.askyesno("Zurücksetzen", "Alle Messdaten löschen?"):
+            self._voltages.clear(); self._currents.clear()
+            self._stdevs.clear();   self._bfields.clear();  self._bstds.clear()
+            for row in self.tree.get_children():
+                self.tree.delete(row)
+            self.ax.cla()
+            self._style_axes(self.ax, "Control Voltage (V)", "Strom (A)", "Massenspektrum - Live")
+            self.canvas.draw()
+            self.ax_b.cla()
+            self._style_axes(self.ax_b, "Control Voltage (V)", "B-Feld (V)", "Magnetfeldverlauf - Live")
+            self.canvas_b.draw()
+            self._set_progress(0)
+            self.lbl_progress.config(text="Bereit", fg=TEXT_DIM)
+            self.lbl_elapsed.config(text="", fg=TEXT_DIM)
+            self._update_duration_estimate()
+
+
+    def _quit(self):
+        """Programm sauber beenden – auch unter Spyder."""
+        self._stop_scan()
+        if self._conn_gpib is not None:
+            try: self._conn_gpib.close()
+            except Exception: pass
+        self.destroy()
+        import os; os._exit(0)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+if __name__ == "__main__":
+    app = MassScanApp()
+    app.protocol("WM_DELETE_WINDOW", app._quit)
+    app.mainloop()
