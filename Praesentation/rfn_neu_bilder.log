@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.6.26)  24 NOV 2026 18:24
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.6.26)  25 NOV 2026 16:48
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -942,25 +942,30 @@ File: ts1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 {C:/Users/kw/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}{C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc} <./img/JLU_Giessen-Logo.pdf>] [2
 
 ]
-<img/RFN_neu/01_gesamtschnitt.png, id=33, 685.56125pt x 1037.8775pt>
+<img/RFN_neu/01_gesamtschnitt.png, id=33, 1284.59924pt x 698.00775pt>
 File: img/RFN_neu/01_gesamtschnitt.png Graphic file (type png)
 <use img/RFN_neu/01_gesamtschnitt.png>
 Package pdftex.def Info: img/RFN_neu/01_gesamtschnitt.png  used on input line 158.
-(pdftex.def)             Requested size: 145.6563pt x 220.50885pt.
+(pdftex.def)             Requested size: 405.80739pt x 220.50885pt.
+
+Overfull \hbox (7.4688pt too wide) in paragraph at lines 158--158
+ [][] 
+ []
+
 
 Overfull \vbox (27.66812pt too high) detected at line 158
  []
 
 [3
 
- <./img/RFN_neu/01_gesamtschnitt.png (PNG copy)>]
-<img/RFN_neu/02_spule_spulenstaebe.png, id=39, 1284.59924pt x 698.00775pt>
+ <./img/RFN_neu/01_gesamtschnitt.png>]
+<img/RFN_neu/02_spule_spulenstaebe.png, id=41, 1284.59924pt x 698.00775pt>
 File: img/RFN_neu/02_spule_spulenstaebe.png Graphic file (type png)
 <use img/RFN_neu/02_spule_spulenstaebe.png>
 Package pdftex.def Info: img/RFN_neu/02_spule_spulenstaebe.png  used on input line 178.
-(pdftex.def)             Requested size: 288.00308pt x 156.49014pt.
+(pdftex.def)             Requested size: 282.74991pt x 153.6447pt.
 
-Overfull \hbox (43.82693pt too wide) in paragraph at lines 178--178
+Overfull \hbox (41.41922pt too wide) in paragraph at lines 178--178
  []|    [] 
  []
 
@@ -1005,28 +1010,23 @@ LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <5> not available
 {C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc} <./img/RFN_neu/02_spule_spulenstaebe.png>]
 
 pdfTeX warning: pdflatex (file ./img/RFN_neu/03_Federregion.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<img/RFN_neu/03_Federregion.pdf, id=48, 752.8125pt x 501.875pt>
+<img/RFN_neu/03_Federregion.pdf, id=49, 501.875pt x 707.46854pt>
 File: img/RFN_neu/03_Federregion.pdf Graphic file (type pdf)
 <use img/RFN_neu/03_Federregion.pdf>
 Package pdftex.def Info: img/RFN_neu/03_Federregion.pdf  used on input line 203.
-(pdftex.def)             Requested size: 256.07921pt x 170.71652pt.
-
-Overfull \hbox (47.18376pt too wide) in paragraph at lines 203--203
- []|    [] 
- []
-
+(pdftex.def)             Requested size: 151.38306pt x 213.39566pt.
 [5
 
  <./img/RFN_neu/03_Federregion.pdf>]
 
 pdfTeX warning: pdflatex (file ./img/RFN_neu/04_Kontaktbolzen.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<img/RFN_neu/04_Kontaktbolzen.pdf, id=63, 752.8125pt x 501.875pt>
+<img/RFN_neu/04_Kontaktbolzen.pdf, id=64, 752.8125pt x 501.875pt>
 File: img/RFN_neu/04_Kontaktbolzen.pdf Graphic file (type pdf)
 <use img/RFN_neu/04_Kontaktbolzen.pdf>
 Package pdftex.def Info: img/RFN_neu/04_Kontaktbolzen.pdf  used on input line 223.
-(pdftex.def)             Requested size: 277.42203pt x 184.9429pt.
+(pdftex.def)             Requested size: 298.75334pt x 199.16928pt.
 
-Overfull \hbox (44.62724pt too wide) in paragraph at lines 223--223
+Overfull \hbox (74.49448pt too wide) in paragraph at lines 223--223
  []|    [] 
  []
 
@@ -1035,60 +1035,57 @@ Overfull \hbox (44.62724pt too wide) in paragraph at lines 223--223
  <./img/RFN_neu/04_Kontaktbolzen.pdf>]
 
 pdfTeX warning: pdflatex (file ./img/RFN_neu/06_Blende.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<img/RFN_neu/06_Blende.pdf, id=78, 659.87325pt x 516.71223pt>
+<img/RFN_neu/06_Blende.pdf, id=79, 501.875pt x 501.875pt>
 File: img/RFN_neu/06_Blende.pdf Graphic file (type pdf)
 <use img/RFN_neu/06_Blende.pdf>
 Package pdftex.def Info: img/RFN_neu/06_Blende.pdf  used on input line 244.
-(pdftex.def)             Requested size: 236.18483pt x 184.9429pt.
-
-Overfull \hbox (3.39005pt too wide) in paragraph at lines 244--244
- []|    [] 
- []
-
+(pdftex.def)             Requested size: 199.16888pt x 199.16928pt.
 [7
 
  <./img/RFN_neu/06_Blende.pdf>]
-<img/RFN_neu/08_aufhaengung.png, id=94, 1436.36626pt x 900.36375pt>
+<img/RFN_neu/08_aufhaengung.png, id=95, 1284.59924pt x 698.00775pt>
 File: img/RFN_neu/08_aufhaengung.png Graphic file (type png)
 <use img/RFN_neu/08_aufhaengung.png>
 Package pdftex.def Info: img/RFN_neu/08_aufhaengung.png  used on input line 268.
-(pdftex.def)             Requested size: 249.6364pt x 156.49014pt.
+(pdftex.def)             Requested size: 471.276pt x 256.0748pt.
 
-Overfull \hbox (16.84161pt too wide) in paragraph at lines 268--268
+Overfull \hbox (116.13428pt too wide) in paragraph at lines 268--268
  []|    [] 
+ []
+
+
+Overfull \vbox (26.93588pt too high) detected at line 268
  []
 
 [8
 
- <./img/RFN_neu/08_aufhaengung.png (PNG copy)>]
-<img/RFN_neu/09_drehbarkeit.png, id=100, 1387.1825pt x 922.44624pt>
+ <./img/RFN_neu/08_aufhaengung.png>]
+<img/RFN_neu/09_drehbarkeit.png, id=102, 1284.59924pt x 698.00775pt>
 File: img/RFN_neu/09_drehbarkeit.png Graphic file (type png)
 <use img/RFN_neu/09_drehbarkeit.png>
 Package pdftex.def Info: img/RFN_neu/09_drehbarkeit.png  used on input line 288.
-(pdftex.def)             Requested size: 256.70941pt x 170.71652pt.
+(pdftex.def)             Requested size: 314.17093pt x 170.71652pt.
 
-Overfull \hbox (23.91463pt too wide) in paragraph at lines 288--288
+Overfull \hbox (81.37614pt too wide) in paragraph at lines 288--288
  []|    [] 
  []
 
 [9
 
- <./img/RFN_neu/09_drehbarkeit.png (PNG copy)>]
+ <./img/RFN_neu/09_drehbarkeit.png>]
+<img/RFN_neu/10_Frontplatte.png, id=109, 1284.59924pt x 698.00775pt>
+File: img/RFN_neu/10_Frontplatte.png Graphic file (type png)
+<use img/RFN_neu/10_Frontplatte.png>
+Package pdftex.def Info: img/RFN_neu/10_Frontplatte.png  used on input line 308.
+(pdftex.def)             Requested size: 340.35837pt x 184.9429pt.
 
-pdfTeX warning: pdflatex (file ./img/RFN_neu/08_aufhaengung.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<img/RFN_neu/08_aufhaengung.pdf, id=106, 752.8125pt x 501.875pt>
-File: img/RFN_neu/08_aufhaengung.pdf Graphic file (type pdf)
-<use img/RFN_neu/08_aufhaengung.pdf>
-Package pdftex.def Info: img/RFN_neu/08_aufhaengung.pdf  used on input line 308.
-(pdftex.def)             Requested size: 277.42203pt x 184.9429pt.
-
-Overfull \hbox (44.62724pt too wide) in paragraph at lines 308--308
+Overfull \hbox (99.02768pt too wide) in paragraph at lines 308--308
  []|    [] 
  []
 
 [10
 
- <./img/RFN_neu/08_aufhaengung.pdf>] [11
+ <./img/RFN_neu/10_Frontplatte.png>] [11
 
 ]
 File: img/JLU_Giessen-Logo.pdf Graphic file (type pdf)
@@ -1117,16 +1114,16 @@ Package rerunfilecheck Info: File `rfn_neu_bilder.out' has not changed.
  ) 
 Here is how much of TeX's memory you used:
  31958 strings out of 467509
- 695411 string characters out of 5410238
- 1048203 words of memory out of 5000000
+ 695387 string characters out of 5410238
+ 1047203 words of memory out of 5000000
  60568 multiletter control sequences out of 15000+600000
  682845 words of font info for 75 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  128i,13n,123p,1933b,1132s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss10.pfb><C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss12.pfb><C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss8.pfb><C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmss9.pfb><C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmssbx10.pfb><C:/Users/kw/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb>
-Output written on rfn_neu_bilder.pdf (12 pages, 2438346 bytes).
+Output written on rfn_neu_bilder.pdf (12 pages, 2886332 bytes).
 PDF statistics:
- 171 PDF objects out of 1000 (max. 8388607)
+ 166 PDF objects out of 1000 (max. 8388607)
  25 named destinations out of 1000 (max. 500000)
  88 words of extra memory for PDF output out of 10000 (max. 10000000)
 
