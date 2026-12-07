@@ -49,3 +49,14 @@ in `nu_m_maxwell.py` in der Konstanten `SELECT`.
 Die Abbildung existiert nur im Vortragsstil (grosse Schrift), weil
 `nu_m_plots.py` keinen zweiten Stil kennt. Fuer die Arbeit muesste das Skript
 um eine schmale Variante erweitert werden.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/lxcat_querschnitte_n2_o2_rohexport.txt`, Blockauswahl in `nu_m_maxwell.py`, Konstante `SELECT` |
+| Achsen, Farben, Kurvenauswahl | `nu_m_plots.py`, Funktion `fig_cross_sections()` |
+| Einordnung und Randbedingungen | Kopf des LXCat-Exports (Datenbanken, Abrufdatum, Zitierpflicht) |
+| Eigene Rechnung | keine |

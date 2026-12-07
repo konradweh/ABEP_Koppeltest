@@ -84,3 +84,14 @@ den Baustein `K_WEGB = "Weg B"` neben `K_NEU`. "Weg B" ist dieselbe Sache wie
 "neues Design, Aluminium-Unterring", der Begriff stammt aus einer frueheren
 Benennung. Die Fusszeile nennt die Konfiguration damit doppelt, einmal klar
 und einmal kryptisch. Siehe `../BEFUNDE_UND_OFFENE_PUNKTE.md`.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/nachtsweep_druckvariation_rohdaten.csv`, Spalte `Tkorr_max_Spule_K` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb16_betriebskarte_farbfeld()` |
+| Einordnung und Randbedingungen | `../00_Modelle_und_Geometrie/nachtsweep_simulationsdaten_uebersicht_original.md` und `nachtsweep_konstanten_und_formeln.json` (Konstanten, Korrekturverfahren, Kreuzvalidierung) |
+| Eigene Rechnung | Gegenprobe der `sigma_p`-Formel gegen die CSV: 144,87 S/m bei 0,02 mbar und 4 MHz, exakt |

@@ -39,8 +39,7 @@ als die beiden Werte, mit denen die Waermelast angesetzt wurde — hier
 korrekt aus dem EM-Ergebnis, anders als spaeter im Nachtsweep.
 
 Der Hinweis auf den Schmelzpunkt des Weichlots Sn60Pb40 bei 183 Grad Celsius
-im Dateikopf ist **ueberholt**: die Spulenenden werden inzwischen
-hartgeloetet.
+im Dateikopf **gilt weiterhin**. Siehe Befund C3.
 
 ---
 

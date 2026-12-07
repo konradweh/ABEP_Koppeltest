@@ -62,3 +62,14 @@ widerlegen koennten sie ihn kaum.
 Die Unterscheidung zwischen gefuellten und offenen Punkten ("grobe
 Stuetzstellen") ist aus der Legende uebernommen; was genau sie trennt, ist
 ohne die Quelle nicht zu sagen.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/ohmscher_restverlust_ueber_druck_und_frequenz.txt` |
+| Achsen, Farben, Kurvenauswahl | **kein Skript bekannt.** Achsen und Legende **aus dem PDF abgelesen** |
+| Einordnung und Randbedingungen | `../01_EM_Kopplung_und_Verluste/Tabellen/modellkennwerte_und_validierung.txt` (geschlossene Form); `../00_Modelle_und_Geometrie/Projektdokumente/rfn-plasmaleitfaehigkeit-herleitung.md` (f_opt proportional nu_m, Empfindlichkeiten) |
+| Eigene Rechnung | Nachrechnung von f_opt = 1,8 nu fuer die drei Druecke: 8,17 / 16,33 / 32,67 MHz |

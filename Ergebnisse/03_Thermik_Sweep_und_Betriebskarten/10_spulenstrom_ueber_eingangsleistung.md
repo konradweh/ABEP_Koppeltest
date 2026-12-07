@@ -46,3 +46,14 @@ der Strom folgt aus der Wurzel des Leistungsverhaeltnisses. `eta_k` und
 
 Aufgetragen ist der **Effektivwert**. Die Betriebskarten 13 und 15 tragen
 dagegen die Amplitude auf.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/leistungsleiter_spulenstrom.txt` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb08_leistungsleiter()` |
+| Einordnung und Randbedingungen | Kopfzeile derselben Datei (analytisch, nicht gerechnet) |
+| Eigene Rechnung | keine |

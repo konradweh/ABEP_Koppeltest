@@ -61,3 +61,14 @@ Nur drei Druckstuetzstellen je Kurve, dazwischen gerade Verbindungen.
 Der angegebene Gleichstand bei 0,023 mbar ist aus diesen geraden Stuecken
 abgelesen, nicht aus einer dichteren Rechnung. Die Zahl taugt zur
 Orientierung, nicht als Auslegungsgrenze.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/ohmscher_restverlust_ueber_druck_und_frequenz.txt` |
+| Achsen, Farben, Kurvenauswahl | **kein Skript bekannt.** Achsen, Farben und die Gleichstandsmarke **aus dem PDF abgelesen** |
+| Einordnung und Randbedingungen | `ABEP_Gesamtzusammenfassung.md`, Abschnitt *Druck und Stossquerschnitt* (Gleichstand 13,56 gegen 27,12 MHz bei etwa 0,023 mbar) |
+| Eigene Rechnung | keine |

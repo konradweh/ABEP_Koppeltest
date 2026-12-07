@@ -223,12 +223,14 @@ A1: prüfen, ob die Thermiklast aus dem EM-Ergebnis kommt.
 ### C6 Das Abbruchkriterium für die Spule
 
 **Warum:** Die Grenzleistungen beruhen auf 183 °C, dem Schmelzpunkt von
-Weichlot Sn60Pb40. Die Spulenenden werden inzwischen hartgelötet, das
-Kriterium ist hinfällig.
+Weichlot Sn60Pb40. Ob dieses Kriterium noch gilt, ist **offen** — der
+Plotter-Quelltext behauptet die Hartlötung als erledigt, die
+Gesamtzusammenfassung vom 28.11. führt sie als offenen Hardwarepunkt, und
+die v13-Ergebnisse vom 26.11. rechnen weiterhin dagegen. Siehe Befund C3.
 
-Es ist aber nichts an seine Stelle getreten. Ohne neues Kriterium gibt es
-keine Aussage mehr zur zulässigen Leistung — und das war die Zahl, die am
-direktesten in den Betrieb übersetzt.
+Solange das nicht entschieden ist, steht die wichtigste Betriebszahl der
+Arbeit auf einem Kriterium, von dem niemand sagen kann, ob es noch
+zutrifft.
 
 Die Zusammenfassung nennt die Richtung: *„Zuleitungen und Lötstellen als
 Sweep (Variante C) einbauen, damit die Weichlottemperatur lokal statt über

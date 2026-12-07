@@ -91,3 +91,14 @@ Quelle nehmen.
   stehen in der Tabelle und fehlen in der Abbildung.
 - `n_e` ist ueber Leistung und Druck fest angesetzt — laut Quelldokument die
   groesste Modellschwaeche.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/ohmscher_restverlust_ueber_druck_und_frequenz.txt` |
+| Achsen, Farben, Kurvenauswahl | **kein Skript bekannt.** Achsen, Kurvenfarben und Markenbeschriftungen sind von mir **aus dem PDF abgelesen**, nicht aus Quelltext |
+| Einordnung und Randbedingungen | `../00_Modelle_und_Geometrie/nachtsweep_simulationsdaten_uebersicht_original.md`, Abschnitt 7 (P_ohm-Tabelle ueber Druck und Frequenz) |
+| Eigene Rechnung | die Tabelle selbst (aus der interpolierten CSV abgeleitet, gegen Abschnitt 7 geprueft); der Vergleich der drei Optimumswerte, der die veraltete 17,2-MHz-Marke aufdeckt |

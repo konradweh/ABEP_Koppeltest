@@ -47,3 +47,14 @@ zugleich die unterste ISM-Frequenz.
 ## Einschraenkungen
 
 Die 13,56-MHz-Linie ist eine Ablesung, kein berechneter Schnittpunkt.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/leistungsbilanz_sweep_33_punkte.txt`, Spalten `P_plasma_W`, `P_met_gesamt_W`, `I_spule_Aamp` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb13_widerstaende()` |
+| Einordnung und Randbedingungen | keine ueber den Quelltext hinaus |
+| Eigene Rechnung | keine; die 13,56-MHz-Linie ist im Quelltext fest eingetragen, nicht gerechnet |

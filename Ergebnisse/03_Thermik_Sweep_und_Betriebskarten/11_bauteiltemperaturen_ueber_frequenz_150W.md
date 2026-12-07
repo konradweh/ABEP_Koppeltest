@@ -56,3 +56,14 @@ Unsicherheitsposten des Thermikmodells. Sie entscheiden ueber das absolute
 Temperaturniveau; die Form der Kurven ueber der Frequenz haengt deutlich
 weniger an ihnen. Absolutwerte deshalb nicht als Vorhersage lesen, sondern
 als Niveau unter den angegebenen Annahmen.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/bauteiltemperaturen_sweep_33_punkte.txt`, Zeilen mit `P_in` = 150 W |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb10_temperatur_ueber_frequenz()` |
+| Einordnung und Randbedingungen | `Projektdokumente/rfn-thermik-frequenzreihe-ergebnis.md` (Minimum 13,56 MHz bei 267 Grad C, Glas ueber eine Dekade nahezu unempfindlich) |
+| Eigene Rechnung | Nachrechnung des Minimums aus der Tabelle: 267,2 Grad C bei 13,56 MHz |

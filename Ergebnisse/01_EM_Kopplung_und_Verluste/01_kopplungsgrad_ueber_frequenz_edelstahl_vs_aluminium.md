@@ -56,3 +56,14 @@ Tabellenwert 1,9732 W bestaetigt, also 0,3 Prozent Abweichung.
 Die Bildfusszeile nennt nur Gas und Druck. Das ist Absicht: `eta_k` haengt
 nicht von der Leistung ab, eine Angabe `P_in = 150 W` wuerde hier zum
 Mitrechnen verleiten, ohne etwas zu erklaeren.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/em_frequenzreihe_edelstahl_unterring_150W.txt` und `..._aluminium_...txt`, Spalte `eta_k` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb01_kopplungsgrad()` |
+| Einordnung und Randbedingungen | Kopfzeilen der beiden Datendateien (Stand, Lauf, Validierung bei 4 MHz) |
+| Eigene Rechnung | keine |

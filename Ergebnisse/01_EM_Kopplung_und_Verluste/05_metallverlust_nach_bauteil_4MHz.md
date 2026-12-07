@@ -15,9 +15,13 @@
 
 Balkendiagramm: welches Metallteil wieviel Prozent des gesamten
 Metallverlusts traegt. Die Kupferspule selbst macht 62,3 Prozent aus, der
-Edelstahlring 29,8 Prozent. Das ist die Begruendung dafuer, den Unterring auf
-Aluminium umzustellen — knapp ein Drittel der Verluste sitzt in einem Teil,
-das gar nichts zur Kopplung beitraegt. Bei 40,68 MHz steigt der Anteil des
+Edelstahlring 29,8 Prozent — knapp ein Drittel der Verluste sitzt in einem
+Teil, das nichts zur Kopplung beitraegt.
+
+Dass daraus die Umstellung auf Aluminium folgte, ist belegt: die
+Gesamtzusammenfassung fuehrt den Werkstoffwechsel unter *Entwicklung der
+unteren Aufnahme* und beziffert den Gewinn mit 15 bis 32 Prozent weniger
+Metallverlust und 2 bis 3,5 Prozentpunkten mehr Kopplungsgrad. Bei 40,68 MHz steigt der Anteil des
 Edelstahlrings auf rund 45 Prozent.
 
 ## Achsen und Kurven
@@ -57,3 +61,14 @@ ueberein.
 Gilt fuer 4 MHz. Die Aufteilung verschiebt sich mit der Frequenz deutlich
 zugunsten des Edelstahlrings. Absolutwerte in W gelten nur bei `I_ref` = 5 A;
 die Prozentanteile gelten bei jedem Strom.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/metallverlust_nach_bauteil_4MHz.txt` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb05_verlustaufteilung()` |
+| Einordnung und Randbedingungen | Kopfzeile derselben Datei (45 Prozent bei 40,68 MHz, Summe gegen `P_met_ref`); `ABEP_Gesamtzusammenfassung.md`, Abschnitt *Frequenzreihe mit Plasma* (Alu senkt den Metallverlust um 15 bis 32 Prozent) |
+| Eigene Rechnung | keine |

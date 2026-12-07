@@ -48,3 +48,14 @@ Loesung ausgewertet. Unabhaengige Schliessprobe des Metallverlusts:
 ## Einschraenkungen
 
 Die Bilanz gilt fuer genau diesen einen Betriebspunkt.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/energiebilanz_thermikmodell_4MHz_150W.txt` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb07_energiebilanz()` |
+| Einordnung und Randbedingungen | Kopfzeile derselben Datei (Schliessprobe 18,002 gegen 18,000 W) |
+| Eigene Rechnung | keine |
