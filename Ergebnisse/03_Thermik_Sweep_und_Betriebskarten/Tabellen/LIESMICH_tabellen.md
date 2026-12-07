@@ -67,11 +67,19 @@ neuen Designs: Aluminium-Unterring, `k_tr` = `k_st` = 160 W/(m K),
 | Herkunft | lineare Interpolation, keine eigene Rechnung |
 | Gehoert zu | keiner Abbildung mehr |
 
-> **Nur noch Archiv.** Kriterium war, dass die Spule 183 Grad Celsius
-> erreicht, den Schmelzpunkt von Weichlot Sn60Pb40 an den Spulenenden. Die
-> Spulenenden werden inzwischen **hartgeloetet**, das Kriterium gilt nicht
-> mehr. Die zugehoerige Abbildung (frueher `abb12`) ist deshalb ersatzlos
-> entfallen. Die Tabelle bleibt als Beleg fuer die damalige Argumentation.
+> **Das 183-Grad-Kriterium gilt weiterhin.** In `RFN_plot_results.py` steht
+> als Kommentar, die Spulenenden wuerden hartgeloetet und das Kriterium
+> entfalle. Die **juengere** Quelle widerspricht: die
+> `ABEP_Gesamtzusammenfassung.md` vom 28.11.2026 fuehrt „Verbindung an den
+> Spulenenden: hartloeten, crimpen oder schweissen statt Weichlot" als
+> **offenen** Hardwarepunkt mit leerer Checkbox, und die v13-Ergebnisse vom
+> 26.11. rechnen die Grenzleistung weiterhin gegen 183 Grad C. Die
+> Hartloetung ist also ein Vorschlag, keine getroffene Entscheidung.
+> Siehe Befund C3.
+>
+> Die zugehoerige Abbildung (frueher `abb12`) ist dennoch entfallen; den
+> Grund nennt der Quelltext. Die Tabelle selbst ist damit **nicht** Archiv,
+> sondern weiterhin die Grundlage der Leistungsgrenze.
 
 Interpoliert wurde zwischen den gerechneten Stuetzstellen 40, 60, 90, 120 und
 150 W. Spalte `Herkunft` sagt je Zeile, ob der Wert interpoliert ist oder

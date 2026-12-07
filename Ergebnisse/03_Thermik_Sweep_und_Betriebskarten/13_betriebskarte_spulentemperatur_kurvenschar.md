@@ -51,3 +51,14 @@ Unsicherheitsposten des Thermikmodells. Sie entscheiden ueber das absolute
 Temperaturniveau; die Form der Kurven ueber der Frequenz haengt deutlich
 weniger an ihnen. Absolutwerte deshalb nicht als Vorhersage lesen, sondern
 als Niveau unter den angegebenen Annahmen.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/bauteiltemperaturen_sweep_33_punkte.txt` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb14_betriebskarte()` |
+| Einordnung und Randbedingungen | keine ueber den Quelltext hinaus |
+| Eigene Rechnung | keine |

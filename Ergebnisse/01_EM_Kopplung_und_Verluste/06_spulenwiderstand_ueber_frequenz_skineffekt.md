@@ -46,3 +46,14 @@ Unsicherheit von 0,05 (siehe `Tabellen/modellkennwerte_und_validierung.txt`).
 
 Acht Punkte ueber eine knappe Dekade. Der Exponent ist damit belastbar,
 aber keine Praezisionsmessung.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/leistungsbilanz_sweep_33_punkte.txt`, Spalte `R_Cu_Ohm`, Zeilen mit `P_in` = 150 W |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb09_spulenwiderstand()` |
+| Einordnung und Randbedingungen | `Projektdokumente/rfn-sweep41-befund.md` (acht `R_Cu`-Werte, Anpassung f^0,465); `Tabellen/modellkennwerte_und_validierung.txt` (Proximity-Faktor 2,28) |
+| Eigene Rechnung | Abgleich der acht `R_Cu`-Werte des Dokuments gegen die Tabelle, Abweichung unter 4e-5 Ohm |

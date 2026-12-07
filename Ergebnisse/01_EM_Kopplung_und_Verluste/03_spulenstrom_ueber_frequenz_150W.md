@@ -55,3 +55,14 @@ Amplitude und Effektivwert unterscheiden sich um Wurzel zwei. In den
 Tabellen stehen beide Spalten (`I_spule_Aamp`, `I_spule_Aeff`); in den
 Betriebskarten weiter hinten ist die **Amplitude** aufgetragen, hier der
 Effektivwert. Beim Vergleichen auf die Achsenbeschriftung achten.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | dieselben beiden Tabellen, Spalte `I_spule_Aeff` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb03_spulenstrom()` |
+| Einordnung und Randbedingungen | Kopfzeile von `em_frequenzreihe_edelstahl_unterring_150W.txt` (Rechenvorschrift, `I_ref`) |
+| Eigene Rechnung | keine |

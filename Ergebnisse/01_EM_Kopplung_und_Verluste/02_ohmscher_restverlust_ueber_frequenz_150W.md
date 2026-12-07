@@ -68,3 +68,14 @@ Zum Vergleich die geschlossene Form `omega_opt` = `nu_m`·sqrt((2−`alpha`)/`al
 Der gemessene Exponent stammt aus `rfn-sweep41-befund.md` und ist die
 belastbarere Zahl — er ist eine Modellgroesse, keine Annahme. Alle drei
 Werte liegen innerhalb der Unsicherheit von `nu_m`. Siehe Befund A8.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | dieselben beiden Tabellen, Spalte `P_ohm_W` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb02_restverlust()` |
+| Einordnung und Randbedingungen | `Projektdokumente/rfn-sweep41-befund.md` (Exponent 0,465, Optimum 16,6 MHz); `Tabellen/modellkennwerte_und_validierung.txt` (15,1 und 15,8 MHz) |
+| Eigene Rechnung | die Gegenueberstellung der drei Optimumswerte in der Tabelle unter *Einschraenkungen* |

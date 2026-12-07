@@ -202,7 +202,10 @@ Eingangsleistung heben sich fast auf.
 Und unübersehbar: der Auslegungsfall von 150 W war mit der damaligen
 Lötstelle bei **keiner** Frequenz erreichbar. Entweder bekommt die Spule
 einen Wärmepfad, oder die Verbindung wird anders ausgeführt — hartgelötet,
-gecrimpt oder geschweißt. Die Hartlötung ist inzwischen genau das.
+gecrimpt oder geschweißt.
+
+Das ist eine **Forderung, keine Lösung**: die Gesamtzusammenfassung vom
+28.11.2026 führt sie weiterhin als offenen Hardwarepunkt. Siehe Befund C3.
 
 ### Wiederholprobe
 

@@ -16,8 +16,13 @@
 Die Induktivitaet der Spule faellt ueber den gerechneten Frequenzbereich
 von 1,489 auf 1,338 Mikrohenry, also um gut 10 Prozent. Ursache ist der
 Skineffekt: mit steigender Frequenz draengt sich der Strom an die
-Leiteroberflaeche, der innere Flussanteil faellt weg. Der Mittelwert 1,47 uH
-ist der Wert, mit dem das Anpassnetzwerk ausgelegt wird.
+Leiteroberflaeche, der innere Flussanteil faellt weg. Als zusammenfassenden
+Kennwert fuehrt `modellkennwerte_und_validierung.txt` 1,47 uH.
+
+Wofuer dieser Wert in der Auslegung gebraucht wird, steht in keiner der
+vorliegenden Quellen. Die Gesamtzusammenfassung nennt die Generatoranpassung
+als den Zweck, fuer den die EM-Zahlen gebraucht werden, bezieht das aber auf
+den Spulenwiderstand, nicht ausdruecklich auf `L`.
 
 ## Achsen und Kurven
 
@@ -50,3 +55,14 @@ nennenswert.
 
 Die y-Achse ist auf 1,30 bis 1,52 uH beschnitten. Der Rueckgang sieht
 dadurch dramatischer aus, als er ist — es sind gut 10 Prozent.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/em_frequenzreihe_edelstahl_unterring_150W.txt`, Spalte `L_spule_uH` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb04_induktivitaet()` |
+| Einordnung und Randbedingungen | `Tabellen/modellkennwerte_und_validierung.txt` (Mittelwert 1,47 uH, Spanne 1,489 bis 1,338); `ABEP_Gesamtzusammenfassung.md`, Abschnitt *Spule bei 4 MHz* (V10 Alu 1,483 uH gegen V11 Stahl 1,4751 uH) |
+| Eigene Rechnung | keine |

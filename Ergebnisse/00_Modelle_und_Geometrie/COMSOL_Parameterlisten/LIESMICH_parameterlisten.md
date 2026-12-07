@@ -144,8 +144,8 @@ Druckraster**: 0,02 / 0,05 / 0,1 mbar.
 > 2. `nu_m` steht auf **8,98 MHz** bei 0,02 mbar — das ist der Wert aus dem
 >    Projektdokument, nicht die spaetere Fit-Zahl 9,07 MHz.
 > 3. Die Spalte `I183` ist die "Startschaetzung der 183-Grad-Grenze", also
->    der Schmelzpunkt des Weichlots. Das Kriterium ist inzwischen hinfaellig,
->    weil die Spulenenden hartgeloetet werden.
+>    der Schmelzpunkt des Weichlots. Dieses Kriterium ist weiterhin in
+>    Gebrauch, siehe Befund C3.
 
 Spalten: `Nr`, `p`, `f0`, `nu_m`, `sigma_p`, `eta_Ersatzmodell`, `I183`.
 

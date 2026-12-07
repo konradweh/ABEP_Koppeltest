@@ -58,3 +58,14 @@ als Niveau unter den angegebenen Annahmen.
 Die Temperaturen sind interpoliert, nicht gerechnet. Zwischen den
 Stuetzstellen 40, 60, 90, 120 und 150 W wird linear genaehert, obwohl der
 Zusammenhang leicht gekruemmt ist.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `Tabellen/betrieb_bei_geregelter_plasmaleistung.txt` |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb15_regelung_plasmaleistung()` |
+| Einordnung und Randbedingungen | Kopfzeile derselben Datei (Herleitung ohne neue Rechnung, lineare Interpolation) |
+| Eigene Rechnung | keine |

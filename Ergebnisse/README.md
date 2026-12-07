@@ -35,6 +35,7 @@ dass man anderswo nachschlagen muss.
 | Datei | Warum |
 |---|---|
 | [`00_Modelle_und_Geometrie/ABEP_Gesamtzusammenfassung.md`](00_Modelle_und_Geometrie/ABEP_Gesamtzusammenfassung.md) | **Der Gesamtueberblick ueber das ganze Projekt**, Stand 28.11.2026: Zeitachse, Konstruktion, COMSOL, Aufhaengung, offene Punkte. Reicht weiter als diese Sammlung. |
+| [`BELEGE.md`](BELEGE.md) | **Belegkonvention und Quellenregister.** Welche Quellenklassen es gibt, was eigene Rechnung ist, und was weiterhin unbelegt bleibt. |
 | [`BEFUNDE_UND_OFFENE_PUNKTE.md`](BEFUNDE_UND_OFFENE_PUNKTE.md) | Fallstricke, Luecken und was noch zu tun ist. **Vor** jeder Weiterverwendung lesen. |
 | [`WAS_NEU_RECHNEN.md`](WAS_NEU_RECHNEN.md) | Was mit v13 neu gerechnet werden muss, was uebertragbar bleibt und was gar nicht geometrieabhaengig ist |
 | [`00_Modelle_und_Geometrie/LIESMICH_modelle.md`](00_Modelle_und_Geometrie/LIESMICH_modelle.md) | Welche Modelle, welche Geometrie, welche Annahmen, die Leistungskette |

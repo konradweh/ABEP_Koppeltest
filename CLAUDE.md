@@ -18,6 +18,7 @@ Konstruktion bis zum Zeichnungssatz v14, und die Aufhängung für den Tank.
 | `Ergebnisse/README.md` | Index der 21 sortierten Abbildungen und 15 Tabellen |
 | `Ergebnisse/BEFUNDE_UND_OFFENE_PUNKTE.md` | **Fallstricke.** Vor jeder Weiterverwendung von Zahlen lesen. |
 | `Ergebnisse/WAS_NEU_RECHNEN.md` | Was mit v13 neu gerechnet werden muss und was übertragbar bleibt |
+| `Ergebnisse/BELEGE.md` | **Belegkonvention.** Jede Zahl muss auf eine benannte Quelle zurückführbar oder als unbelegt gekennzeichnet sein. |
 
 ---
 
@@ -95,9 +96,15 @@ Parameter als graue Fußzeile. Zahlen darin werden aus den Daten gelesen,
 nicht eingetippt. Für Temperaturfelder eine sequenzielle Rampe, kein
 Regenbogen.
 
-**Belege.** Zahlen gegen die Rohdaten prüfen, wo das möglich ist, und
-kennzeichnen, was belegt und was erschlossen ist. Lieber eine offene Lücke
-als eine erfundene Zuordnung.
+**Belege.** Das ist eine wissenschaftliche Arbeit: **jede Zahl und jede
+Aussage muss auf eine benannte Quelle zurückführbar oder ausdrücklich als
+unbelegt gekennzeichnet sein.** Die fünf Quellenklassen und das Register
+stehen in `Ergebnisse/BELEGE.md`. Kein Lehrbuchwissen ohne Quellenangabe,
+keine Aussage über Zweck oder Absicht ohne Beleg, und eigene Rechnungen
+immer als solche kennzeichnen, mit den Eingangsgrößen.
+
+Widersprechen sich zwei Quellen, gilt die jüngere — und der Widerspruch
+gehört in die Befundliste, nicht stillschweigend aufgelöst.
 
 ---
 

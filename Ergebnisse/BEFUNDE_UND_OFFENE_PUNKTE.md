@@ -427,22 +427,51 @@ Dateikoepfe loesen ihn aber eindeutig auf.
 
 ### C2 — Lueckenhafte alte Nummerierung
 
-Die alte Reihe hatte keine `abb12` (Grenzleistung Weichlot, entfallen, weil
-die Spulenenden hartgeloetet werden) und keine `abb17`. Die neue
+Die alte Reihe hatte keine `abb12` (Grenzleistung Weichlot, vom Plotskript
+mit einer Begruendung entfernt, die laut C3 nicht belegt ist) und keine
+`abb17`. Die neue
 Nummerierung 01 bis 21 ist durchgehend. Der alte Name steht in jedem
 Beiblatt unter "Frueherer Dateiname".
 
-### C3 — Veraltete 183-Grad-Linie
+### C3 — Widerspruch: gilt das 183-Grad-Kriterium noch?
 
-Abbildung 08 zeigt noch die gestrichelte Linie beim Schmelzpunkt von
-Weichlot Sn60Pb40. Das Kriterium gilt nicht mehr, die Spulenenden werden
-hartgeloetet. Dieselbe Angabe steht in den Koepfen von
-`bauteiltemperaturen_4MHz_150W_einzellauf.txt`,
-`bauteiltemperaturen_sweep_33_punkte.txt` und
-`grenzleistung_weichlot_183C.txt`.
+**Status: offen. Am 07.12.2026 als Widerspruch erkannt; diese Liste hatte
+vorher selbst die falsche Seite behauptet.**
 
-> **Zu tun:** entscheiden, ob die Linie raus soll oder mit geaenderter
-> Beschriftung als allgemeine Temperaturgrenze bleibt.
+Drei Quellen, zwei Aussagen:
+
+| Quelle | Datum | Aussage |
+|---|---|---|
+| `RFN_plot_results.py`, Zeile 1063 | undatiert | „abb12 entfaellt: die Spulenenden werden hartgeloetet, das 183-Grad-Kriterium gilt nicht mehr" |
+| `rfn-thermik-frequenzreihe-ergebnis.md` | 10.11.2026 | „Entweder bekommt die Spule einen Waermepfad, oder die Verbindung muss anders ausgefuehrt werden, hartgeloetet, gecrimpt oder geschweisst" — also eine **Forderung**, keine Loesung |
+| `ABEP_Gesamtzusammenfassung.md`, *Offen an der Hardware* | 28.11.2026 | „[ ] Verbindung an den Spulenenden: hartloeten, crimpen oder schweissen statt Weichlot" — **leere Checkbox** |
+
+Dazu rechnet die Gesamtzusammenfassung die v13-Grenzleistungen vom 26.11.
+ausdruecklich gegen 183 Grad C: *„das Weichlot an den Spulenenden
+(Sn60Pb40, 183 Grad C) begrenzt die Leistung auf rund 46 W bei 4 MHz und
+78 W bei 13,56 MHz."*
+
+> **Nach der Regel der Gesamtzusammenfassung — bei Widersprüchen gilt das
+> juengere Dokument — ist die Hartloetung ein Vorschlag und keine
+> getroffene Entscheidung.** Der Kommentar im Plotskript nimmt etwas
+> vorweg, das nicht belegt ist.
+
+**Diese Liste hat den Fehler mitgetragen.** An vier Stellen stand, das
+Kriterium sei hinfaellig und die Grenzleistungstabelle nur noch Archiv.
+Beides ist am 07.12.2026 zurueckgenommen worden. Die Tabelle
+`grenzleistung_weichlot_183C.txt` ist **nicht** Archiv, sondern weiterhin
+die Grundlage der wichtigsten Betriebszahl der Arbeit.
+
+**Zu tun:** Klaeren, wie die Spulenenden tatsaechlich ausgefuehrt werden.
+Davon haengt ab, ob die Grenzleistungen von 46 und 78 W gelten oder durch
+ein anderes Kriterium ersetzt werden muessen. Danach den irrefuehrenden
+Kommentar in `RFN_plot_results.py` berichtigen.
+
+### C4 — Die 183-Grad-Linie in Abbildung 08
+
+Solange C3 offen ist, bleibt die gestrichelte Linie richtig. Faellt die
+Entscheidung fuer Hartloetung, braucht sie eine neue Beschriftung oder ein
+anderes Kriterium.
 
 ---
 

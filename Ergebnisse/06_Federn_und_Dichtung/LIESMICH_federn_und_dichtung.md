@@ -45,23 +45,45 @@ STEP-Punkte liegen in lokalen Koordinatensystemen der Sweep-Flaechen, und
 ohne richtigen STEP-Kern kommen dabei falsche Radien heraus. Fuer `d` und
 `Dm` gilt deshalb der Dateiname.
 
-### Was fehlt, um die Federkraft zu bestimmen
+### Federkennwerte und Kraft
 
-**Die Kraft ist aus diesen Dateien nicht berechenbar.** Es fehlen zwei
-Angaben:
+**Belegt** in `../00_Modelle_und_Geometrie/ABEP_Gesamtzusammenfassung.md`,
+Abschnitt *Kraftpfad, Federn, Buchsen*:
 
-1. die **Zahl der federnden Windungen** `n_a` — aus der Geometrie nicht
-   zuverlaessig auszaehlbar
-2. der **Werkstoff**, also der Schubmodul `G` (Federstahl rund
-   81 500 N/mm², nichtrostend 1.4310 rund 70 000 N/mm²)
+| Groesse | Wert |
+|---|---|
+| Werkstoff | **1.4310** (nichtrostender Federstahl) |
+| Drahtdurchmesser `d` | 0,8 mm |
+| mittlerer Windungsdurchmesser `Dm` | 6,2 mm |
+| **federnde Windungen `n_a`** | **3,25** |
+| freie Laenge `L0` | 7,95 mm |
+| eingebaute Laenge `L1` | 5,0 mm |
+| **Kraft im Einbau** | **14 N** je Feder |
+| Gesamtkraft | 126 N (neun Federn) |
+| Streuung | 100 bis 155 N |
+| Distanzhuelse | 6,8 ±0,02 mm |
 
-Mit beiden waere es die uebliche Beziehung
+> **Korrektur vom 07.12.2026.** Hier stand vorher, die Federkraft sei aus
+> den vorliegenden Dateien nicht berechenbar, weil Windungszahl und
+> Werkstoff fehlten. Das war richtig fuer die beiden STEP-Dateien allein,
+> aber die Gesamtzusammenfassung nennt beides. Die Aussage war damit zu
+> frueh. Siehe `../BELEGE.md`, U3.
 
-    R = G · d⁴ / (8 · Dm³ · n_a)        Federrate
-    F = R · (L0 − L1)                   Kraft im Einbau, hier mit 2,95 mm
+**Eigene Gegenprobe.** Mit der ueblichen Beziehung fuer eine zylindrische
+Schraubendruckfeder
 
-Sobald `n_a` und der Werkstoff feststehen, traegt sich das hier nach. Ohne
-sie waere jede Zahl geraten.
+    R = G · d⁴ / (8 · Dm³ · n_a)
+
+und G = 70 000 N/mm² fuer 1.4310 ergibt sich `R` = 4,63 N/mm. Bei dem
+Federweg von 2,95 mm sind das **13,65 N** gegen die dokumentierten 14 N,
+also 2,5 Prozent Abweichung. Geometrie und angegebene Kraft sind damit
+konsistent.
+
+Ebenso die Summe: 9 × 14 N = 126 N trifft die angegebene Gesamtkraft genau.
+
+> Der Schubmodul 70 000 N/mm² ist ein Tabellenwert **ohne benannte
+> Quelle** und dient nur dieser Gegenprobe. Fuer eine Auslegung in der
+> Arbeit braucht er ein Datenblatt. Siehe `../BELEGE.md`, U3.
 
 ### Wozu die Feder dient
 
@@ -162,3 +184,20 @@ Zusammenbau oder der Transport reichen, um ihn aus der Mitte zu schieben.
    bei der Glimmerscheibe (Teil 103, Ø62,2 ±0,1) und beim GFK-Ring oben
    (Teil 106, Ø62,2 H11). Eine durchgehende Bohrung laeuft nun durch alle
    drei Teile.
+
+---
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Federkennwerte, Kraft, Streuung, Huelse | `../00_Modelle_und_Geometrie/ABEP_Gesamtzusammenfassung.md`, Abschnitt *Kraftpfad, Federn, Buchsen* |
+| Geometrie der Feder | die beiden STEP-Dateien in `CAD/`, Dateinamen und Erzeugungsdatum |
+| Achsenausdehnung 8,28 und 5,39 mm | **eigene Messung** an 8733 bzw. 7581 Stuetzpunkten |
+| Federrate 4,63 N/mm | **eigene Rechnung**, Schubmodul ohne benannte Quelle (`../BELEGE.md`, U3) |
+| Zweck der Feder, Huelse als Anschlag | `Praesentation/rfn_neu_bilder.tex`, Folie *Glasanpressung mit Federschraube*; bestaetigt in der Gesamtzusammenfassung |
+| Vermessung des Unterrings, Profil vorher und nachher | Claude-Code-Sitzung „RFN-Aufbau Praesentation", 22.11.2026, Messung an der STEP |
+| Dichtpressung in Prozent | **dieselbe Sitzung, keine Datendatei.** Pressungsfenster und Extrusionsgrenze sind Erfahrungswerte **ohne Quelle** — siehe `../BELEGE.md`, U1 |
+| Glasdurchmesser | **nicht gemessen.** Rueckrechnung aus der Nutgeometrie |

@@ -47,3 +47,14 @@ Nur Vortragsstil, siehe Abbildung 19.
 
 Gilt fuer 0,02 mbar und 430 K. Bei anderem Druck verschiebt sich die ganze
 Spanne proportional mit — siehe Abbildung 17.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | derselbe LXCat-Export |
+| Achsen, Farben, Kurvenauswahl | `nu_m_plots.py`, Funktion `fig_fopt_dots()` |
+| Einordnung und Randbedingungen | `ABEP_Gesamtzusammenfassung.md`, Abschnitt *Druck und Stossquerschnitt* (Spanne 14,5 bis 19 MHz) |
+| Eigene Rechnung | keine |

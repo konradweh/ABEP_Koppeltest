@@ -59,8 +59,30 @@ Temperaturniveau; die Form der Kurven ueber der Frequenz haengt deutlich
 weniger an ihnen. Absolutwerte deshalb nicht als Vorhersage lesen, sondern
 als Niveau unter den angegebenen Annahmen.
 
-Die 183-Grad-Linie ist historisch. Die Spulenenden werden inzwischen
-hartgeloetet, das Weichlot-Kriterium gilt nicht mehr. Aus demselben Grund ist
-die frueher vorhandene Abbildung `abb12` (Grenzleistung am Weichlot)
-ersatzlos entfallen; die zugehoerige Tabelle
-`03_.../Tabellen/grenzleistung_weichlot_183C.txt` ist nur noch Archiv.
+> **Das 183-Grad-Kriterium gilt weiterhin.** In `RFN_plot_results.py` steht
+> als Kommentar, die Spulenenden wuerden hartgeloetet und das Kriterium
+> entfalle. Die **juengere** Quelle widerspricht: die
+> `ABEP_Gesamtzusammenfassung.md` vom 28.11.2026 fuehrt „Verbindung an den
+> Spulenenden: hartloeten, crimpen oder schweissen statt Weichlot" als
+> **offenen** Hardwarepunkt mit leerer Checkbox, und die v13-Ergebnisse vom
+> 26.11. rechnen die Grenzleistung weiterhin gegen 183 Grad C. Die
+> Hartloetung ist also ein Vorschlag, keine getroffene Entscheidung.
+> Siehe Befund C3.
+
+Die frueher vorhandene Abbildung `abb12` (Grenzleistung am Weichlot) ist
+dennoch entfallen — der Quelltext nennt als Grund die angenommene
+Hartloetung. Die zugehoerige Tabelle
+`../03_Thermik_Sweep_und_Betriebskarten/Tabellen/grenzleistung_weichlot_183C.txt`
+ist damit **nicht** ueberholt, sondern weiterhin die Grundlage der
+Leistungsgrenze.
+
+## Belege
+
+Nach der Konvention in [`../BELEGE.md`](../BELEGE.md).
+
+| Angabe | Beleg |
+|---|---|
+| Zahlenwerte | `../03_Thermik_Sweep_und_Betriebskarten/Tabellen/bauteiltemperaturen_sweep_33_punkte.txt`, Zeile `f` = 4 MHz und `P_in` = 150 W |
+| Achsen, Farben, Kurvenauswahl | `RFN_plot_results.py`, Funktion `abb06_temperaturen()` |
+| Einordnung und Randbedingungen | Docstring derselben Funktion (Wechsel vom Einzellauf auf die Sweepzeile, ein bis vier Kelvin Unterschied); `Projektdokumente/rfn-thermik-frequenzreihe-ergebnis.md` (Temperaturtabelle bei 150 W) |
+| Eigene Rechnung | keine |
