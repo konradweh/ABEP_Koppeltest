@@ -21,6 +21,7 @@ Konstruktion bis zum Zeichnungssatz v14, und die Aufhängung für den Tank.
 | `Ergebnisse/BELEGE.md` | **Belegkonvention.** Jede Zahl muss auf eine benannte Quelle zurückführbar oder als unbelegt gekennzeichnet sein. |
 | `BERICHT_KAPITELPRUEFUNG.md` | Prüfung der neun Kapitel des Spezialisierungsmodul-Berichts: Zitierdichte, vorhandene TODO-Notizen, Referenzvorschläge |
 | `BERICHT_KAPITEL4_PRUEFUNG.md` | Kapitel 4 im Detail: Belegstellen mit Zeilennummern, Normen ohne Eintrag, Strukturproblem |
+| `BERICHT_KAPITEL5_PRUEFUNG.md` | Kapitel 5 im Detail: fehlende Abbildungen, Glas-Widerspruch, unbelegte Plasmamessung |
 
 ---
 
