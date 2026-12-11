@@ -96,6 +96,10 @@ ist.
 Siehe oben. Als eigenes Kapitel mit 59 Wörtern fällt es negativ auf.
 
 ### `04_mechanical_design` — ausgeschrieben, unbelegt
+
+> **Im Detail geprüft** in [`BERICHT_KAPITEL4_PRUEFUNG.md`](BERICHT_KAPITEL4_PRUEFUNG.md):
+> Belegstellen mit Zeilennummern, vier benutzte aber nicht zitierte Normen,
+> acht ungenutzte Datenblatt-Einträge und ein Strukturproblem.
 6 059 Wörter über Rahmen, Aufhängung, Wärmepfad, Dichtheit, elektrische
 Abstände und Wärmemanagement. Eine Fußnote mit Elastizitätsmoduln ist die
 einzige Literaturstelle.
