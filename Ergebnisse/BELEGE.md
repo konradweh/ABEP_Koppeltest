@@ -100,6 +100,11 @@ Gesamtzusammenfassung stehen** — dort aber ebenfalls ohne Quelle.
 
 ### U3 — Der Schubmodul der Feder
 
+**Nachtrag 11.12.2026:** Kapitel 4 des Spezialisierungsmodul-Berichts
+rechnet mit `G` = 71,7 GPa und erhält damit `R` = 4,74 N/mm statt meiner
+4,63. Der genauere Wert ist seiner; belegt ist er dort allerdings auch
+nicht. Siehe `../BERICHT_KAPITEL4_PRUEFUNG.md`, Abschnitt 3.2.
+
 Korrigiert am 07.12.2026. Vorher stand im Ordner 06 die Behauptung, die
 Federkraft sei nicht berechenbar, dazu Schubmoduln aus allgemeinem Wissen.
 Inzwischen liegen Werkstoff und Windungszahl belegt vor; der Schubmodul von

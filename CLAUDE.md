@@ -20,6 +20,7 @@ Konstruktion bis zum Zeichnungssatz v14, und die Aufhängung für den Tank.
 | `Ergebnisse/WAS_NEU_RECHNEN.md` | Was mit v13 neu gerechnet werden muss und was übertragbar bleibt |
 | `Ergebnisse/BELEGE.md` | **Belegkonvention.** Jede Zahl muss auf eine benannte Quelle zurückführbar oder als unbelegt gekennzeichnet sein. |
 | `BERICHT_KAPITELPRUEFUNG.md` | Prüfung der neun Kapitel des Spezialisierungsmodul-Berichts: Zitierdichte, vorhandene TODO-Notizen, Referenzvorschläge |
+| `BERICHT_KAPITEL4_PRUEFUNG.md` | Kapitel 4 im Detail: Belegstellen mit Zeilennummern, Normen ohne Eintrag, Strukturproblem |
 
 ---
 
