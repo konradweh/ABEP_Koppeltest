@@ -4,7 +4,7 @@
 |---|---|
 | **Version 1** | `mass_scan.txt` (unverändert, als Referenz) |
 | **Version 2** | `mass_scan.py` |
-| **Stand** | 01.12.2026, Commit `1887d0d` |
+| **Stand** | 01.12.2026, Commit `d662d2a` |
 | **Getestet** | nur im Simulationsmodus, **nicht an der Anlage** |
 
 Die GUI steuert einen Massenscan mit dem großen Ablenkmagneten: Die
